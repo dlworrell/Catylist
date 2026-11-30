@@ -51,13 +51,13 @@ jobs:
           import base64, hashlib, json, subprocess
           from pathlib import Path
           raw = Path('bootstrap/.github/reviewed-publications/ecosystem-rollout-plan.json').read_bytes()
-          assert hashlib.sha256(raw).hexdigest() == 'bffc4e0b607cc152fbcd2be81622e33e6eecef4e30f90339dddd448ff71c78a3'
+          assert hashlib.sha256(raw).hexdigest() == '4a334d27f9e4106f1c1dde2a2b8d1b25df04334c2af6aa955475948490e2ab10'
           data = json.loads(raw)
           assert data['repository'] == 'dlworrell/Catylist'
-          assert data['branch'] == 'docs/ecosystem-rollout-20261130'
+          assert data['branch'] == 'docs/ecosystem-rollout-approval-20261130'
           assert data['base_branch'] == 'dev-daily'
           assert data['base_sha'] == '1497e61843c1a7ccd79105cb2d93c661c1018358'
-          assert data['tree_sha'] == 'c5c3abd7f629f47979fa9ce79a70b19035cdc0e1'
+          assert data['tree_sha'] == '2711c26a21b9f5d6c4d2573dad29097b77c1676d'
           paths = ['README.md', 'tasks/plan.md', 'tasks/todo.md']
           assert [f['path'] for f in data['files']] == paths
           base = subprocess.check_output(['git', '-C', 'source', 'rev-parse', 'HEAD'], text=True).strip()
