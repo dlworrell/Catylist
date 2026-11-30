@@ -61,6 +61,7 @@ repositories is not yet complete.
 - [Repository inventory](inventory/repositories.json) (machine-readable; authoritative under ADR-0006)
 - [Architecture decision records](docs/adr/)
 - [Engineering profiles and reports](docs/engineering/)
+- [Proposed ecosystem rollout plan](tasks/plan.md) and [work-order index](tasks/todo.md)
 - [Architecture and production reviews](docs/reviews/)
 
 ADR-0007 is accepted for every project-owned or organizational repository in
