@@ -1,0 +1,130 @@
+name: Publish reviewed ecosystem rollout plan
+
+on:
+  push:
+    branches:
+      - bootstrap/ecosystem-rollout-signing-20261130
+
+permissions:
+  contents: write
+
+concurrency:
+  group: reviewed-ecosystem-rollout-publication
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      github.repository == 'dlworrell/Catylist' &&
+      github.event_name == 'push' &&
+      github.actor == 'dlworrell' &&
+      github.triggering_actor == 'dlworrell' &&
+      github.ref == 'refs/heads/bootstrap/ecosystem-rollout-signing-20261130'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Read fixed owner-triggered publication payload
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: bootstrap
+          persist-credentials: false
+
+      - name: Check out exact reviewed integration base
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 1497e61843c1a7ccd79105cb2d93c661c1018358
+          path: source
+          persist-credentials: false
+
+      - name: Read existing reviewed verified publisher
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: dlworrell/repo_templates
+          ref: 3f26587d7f3f84df0c2a510cd2d1cae4c2d25af7
+          path: publisher
+          persist-credentials: false
+
+      - name: Verify content-bound payload and complete reviewed tree
+        run: |
+          python3 - <<'PY'
+          import base64, hashlib, json, subprocess
+          from pathlib import Path
+          raw = Path('bootstrap/.github/reviewed-publications/ecosystem-rollout-plan.json').read_bytes()
+          assert hashlib.sha256(raw).hexdigest() == 'bffc4e0b607cc152fbcd2be81622e33e6eecef4e30f90339dddd448ff71c78a3'
+          data = json.loads(raw)
+          assert data['repository'] == 'dlworrell/Catylist'
+          assert data['branch'] == 'docs/ecosystem-rollout-20261130'
+          assert data['base_branch'] == 'dev-daily'
+          assert data['base_sha'] == '1497e61843c1a7ccd79105cb2d93c661c1018358'
+          assert data['tree_sha'] == 'c5c3abd7f629f47979fa9ce79a70b19035cdc0e1'
+          paths = ['README.md', 'tasks/plan.md', 'tasks/todo.md']
+          assert [f['path'] for f in data['files']] == paths
+          base = subprocess.check_output(['git', '-C', 'source', 'rev-parse', 'HEAD'], text=True).strip()
+          assert base == data['base_sha']
+          remote = subprocess.check_output(['git', '-C', 'source', 'ls-remote', 'origin', 'refs/heads/dev-daily'], text=True)
+          assert remote.split()[0] == data['base_sha'], 'Integration base moved; reprepare reviewed content'
+          publisher = subprocess.check_output(['git', '-C', 'publisher', 'rev-parse', 'HEAD'], text=True).strip()
+          assert publisher == '3f26587d7f3f84df0c2a510cd2d1cae4c2d25af7'
+          for item in data['files']:
+              content = base64.b64decode(item['contents'], validate=True)
+              assert hashlib.sha256(content).hexdigest() == item['sha256']
+              target = Path('source') / item['path']
+              assert not target.is_symlink()
+              target.parent.mkdir(parents=True, exist_ok=True)
+              target.write_bytes(content)
+          subprocess.run(['git', '-C', 'source', 'add', '--', *paths], check=True)
+          tree = subprocess.check_output(['git', '-C', 'source', 'write-tree'], text=True).strip()
+          assert tree == data['tree_sha'], 'Complete reviewed tree mismatch'
+          print('Reviewed payload, base, publisher and complete three-file tree verified.')
+          PY
+
+      - name: Publish using existing verified-commit implementation
+        id: signed
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path('publisher/tools').resolve()))
+          import project_zero_commit
+          data = json.loads(Path('bootstrap/.github/reviewed-publications/ecosystem-rollout-plan.json').read_text())
+          result = project_zero_commit.main([
+              '--repository', data['repository'], '--branch', data['branch'],
+              '--base', data['base_branch'], '--root', 'source',
+              '--message', data['message'], *[f['path'] for f in data['files']]])
+          assert result == 0
+          PY
+
+      - name: Independently verify published head, tree, parent and signature
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PUBLISHED_OID: ${{ steps.signed.outputs.commit_oid }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path('publisher/tools').resolve()))
+          from project_zero_commit import GitHub
+          data = json.loads(Path('bootstrap/.github/reviewed-publications/ecosystem-rollout-plan.json').read_text())
+          api = GitHub(os.environ['GITHUB_TOKEN'], 'https://api.github.com', 'https://api.github.com/graphql')
+          head = api.ref_sha(data['repository'], data['branch'])
+          assert head and head == os.environ['PUBLISHED_OID']
+          status, observed = api.rest('GET', '/repos/' + data['repository'] + '/commits/' + head)
+          assert status == 200 and observed['sha'] == head
+          commit = observed['commit']
+          assert commit['tree']['sha'] == data['tree_sha']
+          assert [p['sha'] for p in observed['parents']] == [data['base_sha']]
+          assert commit['verification']['verified'] is True
+          assert commit['verification']['reason'] == 'valid'
+          assert api.ref_sha(data['repository'], data['branch']) == head
+          result = {'head': head, 'tree': data['tree_sha'], 'parent': data['base_sha'],
+                    'verified': True, 'reason': 'valid',
+                    'committer': (observed.get('committer') or {}).get('login'),
+                    'paths': [f['path'] for f in data['files']]}
+          text = json.dumps(result, indent=2)
+          print(text)
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as out:
+              out.write('## Verified plan publication\n\n```json\n' + text + '\n```\n')
+          PY
