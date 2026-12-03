@@ -1,6 +1,6 @@
 # CAT-002 Repository Classification Standard
 
-Status: Draft
+Status: Adopted
 Owner: catylist
 Version: 0.1.0
 

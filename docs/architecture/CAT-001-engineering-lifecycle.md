@@ -1,6 +1,6 @@
 # CAT-001 Supporting Document: Engineering Lifecycle
 
-Status: Draft
+Status: Adopted
 Owner: catylist
 Parent: CAT-001 Catalyst Engineering Ecosystem
 

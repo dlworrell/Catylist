@@ -1,6 +1,6 @@
 # CAT-002 — Engineering Representation, Closure, and Recovery
 
-Status: Draft
+Status: Adopted
 Owner: Catylist
 Type: Program architecture
 Lifecycle: Proposed
