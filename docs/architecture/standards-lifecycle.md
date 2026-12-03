@@ -1,6 +1,6 @@
 # Catalyst Standards Lifecycle
 
-Status: Active draft
+Status: Adopted
 Owner: Catylist
 
 ## Purpose
@@ -12,12 +12,15 @@ This document defines how program governance interacts with engineering standard
 A Catalyst standard normally progresses through:
 
 1. proposal;
-2. draft;
-3. review;
-4. adopted;
-5. active enforcement;
-6. revision or deprecation;
-7. archival.
+2. review;
+3. adopted;
+4. active enforcement;
+5. revision or deprecation;
+6. archival.
+
+There is no draft stage ([ADR-0018](../adr/ADR-0018-retire-the-draft-status.md)).
+Adoption does not make a standard blocking: enforcement follows the ratchet
+below.
 
 ## Authority
 

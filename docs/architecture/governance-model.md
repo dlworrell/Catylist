@@ -1,6 +1,6 @@
 # Catalyst Governance Model
 
-Status: Active draft
+Status: Adopted
 Owner: Catylist
 
 ## Principles
