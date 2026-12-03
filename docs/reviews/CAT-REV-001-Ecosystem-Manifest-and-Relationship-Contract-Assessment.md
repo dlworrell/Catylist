@@ -162,7 +162,7 @@ program:
 
 profiles:
   - id: catalyst-production-v1
-    status: draft
+    status: adopted
     target_maturity: 5
     required_roles:
       - governance-authority

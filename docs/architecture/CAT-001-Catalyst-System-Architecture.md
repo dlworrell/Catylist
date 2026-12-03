@@ -1,6 +1,6 @@
 # CAT-001 — Catalyst System Architecture
 
-Status: Draft
+Status: Adopted
 Owner: Catylist
 Type: Program architecture
 Lifecycle: Proposed

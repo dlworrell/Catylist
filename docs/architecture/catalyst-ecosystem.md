@@ -1,6 +1,6 @@
 # Catalyst Ecosystem Architecture
 
-Status: Active draft
+Status: Adopted
 Owner: Catylist
 
 ## Purpose

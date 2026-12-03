@@ -1,6 +1,6 @@
 # CAT-003 — PSZ Triangle and Recursive Engineering State
 
-Status: Draft  
+Status: Adopted  
 Owner: Catylist  
 Type: Program architecture  
 Lifecycle: Proposed  

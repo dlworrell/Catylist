@@ -1,6 +1,6 @@
 # Catalyst Repository Taxonomy
 
-Status: Active draft
+Status: Adopted
 Owner: Catylist
 
 ## Purpose
