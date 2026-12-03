@@ -74,7 +74,7 @@ steps complete.
 
 The repository contains the first reviewable CAT-CON-001 increment:
 
-- the draft `0.1.0` semantic contract;
+- the adopted `0.1.0` semantic contract;
 - a Draft 2020-12 JSON Schema;
 - positive and negative closure fixtures;
 - a deterministic Python validator; and
@@ -107,7 +107,7 @@ standards, and relationships to the rest of Catalyst.
 
 Catylist is active and is evolving from a minimal umbrella repository into the
 authoritative program-level governance specification for Catalyst. CAT-001,
-CAT-002, and CAT-003 remain proposed architecture. CAT-CON-001 is a merged draft
-implementation increment with downstream adoption and production-baseline
+CAT-002, and CAT-003 are adopted architecture (ADR-0018). CAT-CON-001 is a
+merged, adopted implementation increment with downstream adoption and production-baseline
 qualification still open. Prior review artifacts remain preserved and
 addressable as lineage rather than being rewritten out of history.

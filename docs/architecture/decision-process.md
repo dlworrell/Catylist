@@ -1,6 +1,6 @@
 # Catalyst Governance Decision Process
 
-Status: Active draft
+Status: Adopted
 Owner: Catylist
 
 ## Decision categories

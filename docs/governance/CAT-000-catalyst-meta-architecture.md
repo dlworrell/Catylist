@@ -1,6 +1,6 @@
 # CAT-000 Catalyst Meta-Architecture
 
-Status: Draft
+Status: Adopted
 Owner: catylist
 Version: 0.1.0
 

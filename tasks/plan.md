@@ -73,7 +73,7 @@ replace it:
 | Authority | Existing responsibility | Rollout responsibility |
 |---|---|---|
 | Catylist | Program decisions, classification, relationships | Approve scope and reconcile desired state with the inventory |
-| AES | Normative obligations, applicability, exceptions | Resolve draft/adopted status and publish compatible contracts |
+| AES | Normative obligations, applicability, exceptions | Publish compatible contracts for adopted standards (ADR-0018) |
 | AEMS | Evaluation, evidence, enforcement | Implement and qualify the pinned evaluator and honest outcomes |
 | repo_templates | Repository wiring | Generate thin callers and documented configuration |
 | P0 | Bootstrap and remediation | Inventory and migrate one repository/scope at a time |
@@ -112,7 +112,7 @@ discovery evidence, not the authoritative ownership inventory.
 | Catylist `main` | `fb61dd0c6a85b8cf4565e5614d4137be558d79de` | Published governance remains a separate baseline |
 | [Inventory](../inventory/repositories.json) at the topic base | Git blob `6238fbc110d6ee9b1ee915a8ace60aa1acc54a23` | 17 governed entries and 8 external references |
 | AEMS `main` | `52282326291fe52c3d7d435c6f9dc78abb3efe9b` | CodeQL remains reporting-only; scope scanning and fitment implementation exist |
-| AES `main` | `e54310fbf69f1a1355f28b2494d04b12bb6214b5` | SEC-001/002 adopted; DEV-001 and BLD-001 draft |
+| AES `main` | `e54310fbf69f1a1355f28b2494d04b12bb6214b5` | SEC-001/002 adopted; DEV-001 and BLD-001 adopted by ADR-0018 after this revision |
 | code-noodling `main` | `3c3eb27ce26f456174aab3029c2785f98fe9ae0e` | Crypto and election scopes declared; remainder still governed |
 | code-noodling governance caller | Same subject; pinned AEMS `4df3a37418536d97865c9774701d910eb6f11bdb` | Crypto and remainder each use the older reusable workflow |
 
@@ -154,7 +154,7 @@ reopen completed work simply because older issue checklists are stale.
 | Files and rights | Exhaustive ownership map; approved SPDX/REUSE declarations and stable file identities where applicable; third-party rights preserved |
 | Security | Adopted SEC-001/002 applicability, profiles, dispositions, waivers, and complementary evidence are explicit |
 | CodeQL | Qualified supported-language profile or reviewed non-applicability; unsupported surfaces have a separate assessment plan |
-| Build and development | Draft standards remain report-only until AES adoption; applicable native profiles include the approved independent build paths |
+| Build and development | Newly adopted standards remain report-only until each repository's approved enforcement transition; applicable native profiles include the approved independent build paths |
 | Closure | Versioned structural and semantic validation; evidence sufficiency and authority remain claim-relative |
 | Publication | Exact-subject in-toto/DSSE, Sigstore/SLSA evidence where supported; private fallback separately qualified |
 | Operations | Drift detection, intelligible failures, bounded retries, retention, and a tested recovery procedure |
@@ -240,7 +240,7 @@ row inherits every applicable family in section 1.4.
 | Repository | Proposed wave | Repository-specific work and evidence |
 |---|---|---|
 | dlworrell/Catylist | Foundation | Desired-state/classification contract, decision traceability, current inventory and claim-relative rollout report |
-| dlworrell/AES | Foundation | Manifest/requirement metadata, compatibility, explicit draft/adopted status, applicability and waiver authority |
+| dlworrell/AES | Foundation | Manifest/requirement metadata, compatibility, explicit adopted status, applicability and waiver authority |
 | dlworrell/AEMS | Foundation | Evidence guard, trusted evaluator, scoped conformance, CodeQL qualification, drift correctness, fitment source timing |
 | dlworrell/repo_templates | Generation | Thin signed-PR callers, manifest/ADR pointers, rights declarations, provenance and versioned golden fixtures |
 | dlworrell/P0 | Generation | Scope-aware census, clean bootstrap, history-preserving remediation and honest recovery classifications |
@@ -289,18 +289,18 @@ Catylist governance decision.
    digests, and retain explicit unsupported/security limitations. Cryptography
    and election modeling remain research claims with their existing limits.
 
-### 3.5 Draft standards, closure, and provenance
+### 3.5 Newly adopted standards, closure, and provenance
 
-For **AES-DEV-001 and AES-BLD-001**, retain their current draft status. Collect
-report-only pilot evidence and propose each adoption in AES with compatibility,
-applicability, migration, and exception rules. Only the adopted obligations may
-be newly promoted to blocking engineering checks. For applicable native code,
+For **AES-DEV-001 and AES-BLD-001**, adopted by ADR-0018, collect report-only
+pilot evidence and record compatibility, applicability, migration, and
+exception rules in AES. Only obligations whose enforcement transition is
+approved may be newly promoted to blocking engineering checks. For applicable native code,
 qualify the approved CMake/CTest/Clang and independent GNU/GCC build paths,
 install/distribution parity, and relevant analysis/sanitizer controls. A
 non-native repository receives a justified applicability disposition rather
 than meaningless native jobs. Existing local adopted controls continue.
 
-For **CAT-CON-001**, use the existing draft contract, enforcement-boundary
+For **CAT-CON-001**, use the existing adopted contract, enforcement-boundary
 document, and CAT-IMP-001 identity. AEMS adds semantic uniqueness, reference
 resolution, claim/evidence compatibility and authority checks in bounded
 increments. P0 emits records without converting inferred intent into adopted
@@ -379,7 +379,7 @@ actual base and split each into reviewable PRs before implementation.
 | Scope migration | Before/after finding and disposition conservation; changed or unmatched source cannot inherit an approval; remainder findings stay enforced |
 | CodeQL | Every CQL-G01 through G10 item linked to exact repository/profile evidence, including real fork isolation, evaluator substitution and wrong subject/artifact/producer/event cases |
 | Closure semantics | Duplicate identity, dangling reference, evidence mismatch, insufficient evidence and unauthorized closure are rejected; valid records round-trip without loss |
-| Draft-to-adopted transition | AES decision and compatibility fixtures precede a new mandatory gate; reviewed non-applicability is rechecked when the surface changes |
+| Adoption-to-enforcement transition | AES decision and compatibility fixtures precede a new mandatory gate; reviewed non-applicability is rechecked when the surface changes |
 | Provenance/private path | Exact commit, tree and digest verify; tampering or wrong producer fails; mixed/private findings cannot reach public sinks |
 | Fitment | Both promotion directions get source checks on returned actual heads; failure, retry, moved head and dry-run cases preserved; naturally eligible same-cycle run observed |
 | Rules and drift | Required producer/name observed; controlled failure blocks and corrected subject passes; partial/empty audit cannot change global closure; full clean audit remains supported |
@@ -412,8 +412,7 @@ The rollout is complete only when:
   transition requires it. Each non-applicable control has a reviewed rationale.
   Unavailable/private/unsupported work is zero hidden gaps: it is resolved or
   remains an explicit blocker to the corresponding completion claim.
-- Each intended draft control has completed its owning adoption and rollout
-  decision, or is explicitly deferred by that authority. A deferral narrows
+- Each newly adopted control has completed its owning rollout decision, or is explicitly deferred by that authority. A deferral narrows
   the completion claim and cannot be advertised as full deployment of it.
 - End-to-end governance, bootstrap, legacy remediation, propagation,
   publication, release/restore and workstream-continuity evidence satisfies the

@@ -1,6 +1,6 @@
 # CAT-CON-001 — Engineering Closure Metadata Contract
 
-Status: Draft  
+Status: Adopted  
 Owner: Catylist  
 Type: Program contract  
 Version: 0.1.0
