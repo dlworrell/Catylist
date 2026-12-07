@@ -42,8 +42,9 @@ Before anything is published, `Verify main` refuses when:
 - the run was dispatched from any branch but `main`;
 - the version is not `MAJOR.MINOR.PATCH`, optionally with a `-suffix`;
 - the tag already exists, or `git ls-remote` cannot tell whether it does;
-- any check on `main`'s head has not passed (success, neutral or skipped), or
-  none has run.
+- any check run on `main`'s head has not passed (success, neutral or
+  skipped), any commit status on it is not success, or there are none at
+  all. The workflow's own jobs are left out by run id.
 
 To abandon a parked run, choose **Reject** in **Review deployments** or cancel
 the run. Nothing is tagged until the approval.
