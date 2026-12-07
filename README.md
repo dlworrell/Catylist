@@ -59,6 +59,7 @@ repositories is not yet complete.
 - [ADR-0006 — Default-Branch Protection and Signed Commits](docs/adr/ADR-0006-default-branch-protection-and-signed-commits.md)
 - [ADR-0007 — Governed Check-In and Shared Automation](docs/adr/ADR-0007-governed-check-in-and-shared-automation.md)
 - [Repository inventory](inventory/repositories.json) (machine-readable; authoritative under ADR-0006)
+- [Releasing](docs/RELEASING.md): dispatching and approving a release, and the `release` environment it needs (ADR-0013 §5)
 - [Architecture decision records](docs/adr/)
 - [Engineering profiles and reports](docs/engineering/)
 - [Proposed ecosystem rollout plan](tasks/plan.md) and [work-order index](tasks/todo.md)
