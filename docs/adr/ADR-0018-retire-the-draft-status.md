@@ -57,9 +57,14 @@ project-owned repositories.
      level in the closure schema, not a document status;
    - external specifications (for example W3C Working Drafts);
    - vendored upstream content such as EVO's `rea/` tree;
-   - test fixtures; and
+   - test fixtures;
    - quotations of pinned source text, such as the AEMS CodeQL controls
-     catalogue.
+     catalogue; and
+   - the text of review artifacts under `docs/reviews/`, including the
+     proposals and examples they contain, such as the
+     `catalyst-production-v1` profile in CAT-REV-001's proposed ecosystem
+     graph. Review artifacts are kept as lineage and are not rewritten
+     (README, Current maturity); none carries a Draft status of its own.
 
 ## Consequences
 
@@ -82,3 +87,7 @@ project-owned repositories.
   - Catylist #77: decision 2 says how a Draft status paired with a Proposed
     lifecycle is resolved (both Adopted). The `Lifecycle:` lines of CAT-001,
     CAT-002 and CAT-003 now read Adopted, matching their `Status:` lines.
+  - Catylist #78: review artifacts are added to the decision 5 exceptions.
+    CAT-REV-001's ecosystem-manifest assessment, changed on 2026-12-03
+    from `status: draft` to `status: adopted` in its proposed
+    `catalyst-production-v1` profile, is restored to its original text.
