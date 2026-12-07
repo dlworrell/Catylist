@@ -147,9 +147,13 @@ REA observations or transfer ownership of target source or private captures.
 - `dlworrell/evo`: the companion contract/implementation and #132, within
   existing [EVO classification](../reviews/CAT-DISP-001-EVO-repository-classification.md).
 - `dlworrell/rea`: pinned external-reference input; no source/policy changes. *(Amendment 1: no longer the integration source. It stays `external-reference` in the inventory until the owner decides its fate.)*
+- [`morluto/rea`](https://github.com/morluto/rea): *(Amendment 1.)* the third-party upstream
+  of EVO's `rea/` scope and now the integration source. Catylist does not
+  govern it and it has no inventory entry. EVO records the upstream commit each
+  sync takes (first sync: [`rea/UPSTREAM.json`](https://github.com/dlworrell/evo/blob/88eef8895c8361d112ef326c926b94de61b44b4d/rea/UPSTREAM.json)).
 - `dlworrell/AES` and `dlworrell/AEMS`: existing requirements/assessment and
   traceability authority; no new adoption or implementation claimed.
-- [REA intake source tree](https://github.com/dlworrell/rea/tree/9e22da845bf8b447f81539e0ba57d5deb59e9103) and the existing TASK-38/outcome records above.
+- [REA intake source tree](https://github.com/dlworrell/rea/tree/9e22da845bf8b447f81539e0ba57d5deb59e9103) and the existing TASK-38/outcome records above. *(Amendment 1: the intake tree is the historical, pre-Amendment 1 baseline at the original pin, kept as lineage; it is no longer the integration source.)*
 
 ## Amendment 1 (2026-11-06): REA is ingested into EVO
 
@@ -197,3 +201,5 @@ This amendment updates the ecosystem relationship to match:
     change that declared it.
   - Catylist #68: Amendment 1 item 4 names every decision: 2 replaced, 6
     given the `rea/` exception, 1, 3, 4 and 5 standing.
+  - Catylist #69: the affected-repositories list gains `morluto/rea`, and the
+    pinned intake source tree is marked as the pre-Amendment 1 baseline.
