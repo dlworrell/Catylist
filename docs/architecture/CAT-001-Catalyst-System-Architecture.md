@@ -3,7 +3,7 @@
 Status: Adopted
 Owner: Catylist
 Type: Program architecture
-Lifecycle: Proposed
+Lifecycle: Adopted
 
 ## 1. Purpose
 

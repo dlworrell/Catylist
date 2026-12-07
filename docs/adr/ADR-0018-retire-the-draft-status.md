@@ -37,6 +37,9 @@ project-owned repositories.
    every form listed above, in `Status:` and `Lifecycle:` lines, `## Status`
    sections, YAML front matter, `aes-manifest.yaml` and spec indexes. A
    qualifier after the label is kept, so `Draft v1` becomes `Adopted v1`.
+   Where a Draft `Status:` was paired with `Lifecycle: Proposed`, as in
+   CAT-001, CAT-002 and CAT-003, both lines become Adopted, as the
+   Consequences already state for those documents.
 3. **New documents start as Proposed.** Templates that defaulted to Draft now
    default to Proposed.
 4. **Adopted does not mean blocking.** Enforcement still follows the ratchet in
@@ -74,3 +77,8 @@ project-owned repositories.
 ## Revision History
 
 - 2026-12-03: Accepted.
+- 2026-12-07: Clarifications that change no decision. Each answers a fitment
+  finding:
+  - Catylist #77: decision 2 says how a Draft status paired with a Proposed
+    lifecycle is resolved (both Adopted). The `Lifecycle:` lines of CAT-001,
+    CAT-002 and CAT-003 now read Adopted, matching their `Status:` lines.
