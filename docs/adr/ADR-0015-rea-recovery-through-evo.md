@@ -158,8 +158,9 @@ REA observations or transfer ownership of target source or private captures.
 ## Amendment 1 (2026-11-06): REA is ingested into EVO
 
 The owner directed on 2026-11-06 that EVO ingest "the totality of REA". EVO
-recorded the design as [ADR-0046 Amendment 1](https://github.com/dlworrell/evo/blob/dev-daily/docs/adr/ADR-0046-rea-assisted-recovery-and-source-admission.md),
-merged by the owner in [EVO #186](https://github.com/dlworrell/evo/pull/186).
+recorded the design as [ADR-0046 Amendment 1](https://github.com/dlworrell/evo/blob/5d06d4c7e0b6be0636a5e5dc52a73605c72e27aa/docs/adr/ADR-0046-rea-assisted-recovery-and-source-admission.md#amendment-1-2026-11-06-ingest-rea-into-evo),
+merged by the owner in [EVO #186](https://github.com/dlworrell/evo/pull/186)
+(the link is pinned to its merge commit, `5d06d4c`).
 In summary:
 
 - the newest upstream `morluto/rea` (MIT) goes under a governed `rea/` scope in
@@ -203,3 +204,5 @@ This amendment updates the ecosystem relationship to match:
     given the `rea/` exception, 1, 3, 4 and 5 standing.
   - Catylist #69: the affected-repositories list gains `morluto/rea`, and the
     pinned intake source tree is marked as the pre-Amendment 1 baseline.
+  - Catylist #70: the ADR-0046 Amendment 1 link is pinned to EVO #186's merge
+    commit instead of the moving `dev-daily` branch.
