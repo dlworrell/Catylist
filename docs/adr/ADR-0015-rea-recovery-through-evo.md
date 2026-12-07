@@ -178,8 +178,10 @@ This amendment updates the ecosystem relationship to match:
    no inventory field.
 3. **Upstream.** `morluto/rea` is a third-party upstream. Catylist does not
    govern it. EVO records which upstream commit each sync takes.
-4. **Unchanged.** Decisions 1, 3, 4 and 5 stand. REA analysis is still
-   evidence, not admitted C. Native REA evidence is still kept unchanged.
+4. **What changes and what stands.** Decision 2 is replaced. Decision 6
+   gains the `rea/` scope exception noted inline. Decisions 1, 3, 4 and 5
+   stand. REA analysis is still evidence, not admitted C. Native REA
+   evidence is still kept unchanged.
 
 ## Revision history
 
@@ -193,3 +195,5 @@ This amendment updates the ecosystem relationship to match:
   - Catylist #67: decision 6 and Amendment 1 item 1 use one wording for the
     `rea/` scope (EVO's manifest must declare it) and both link the EVO
     change that declared it.
+  - Catylist #68: Amendment 1 item 4 names every decision: 2 replaced, 6
+    given the `rea/` exception, 1, 3, 4 and 5 standing.
