@@ -5,7 +5,8 @@ Owner: Catylist
 Date: 2026-10-29
 Decision authority: Donovan Worrell
 Amends: [Catylist Code of Conduct](../../CODE_OF_CONDUCT.md) 1.1.0 → 1.2.0
-(Law 4, through Law 7);
+(Law 4's text and its row in the enforcement table only; amended under the
+Law 7 process);
 [ADR-0016](ADR-0016-owner-approved-omnibus-merges.md) rule 3 (last bullet)
 and rule 5
 Builds on: [ADR-0000](ADR-0000-catylist-code-of-conduct.md),
@@ -116,3 +117,12 @@ the owner merges them by hand.
 - [Catylist Code of Conduct](../../CODE_OF_CONDUCT.md), version 1.2.0
 - [ADR-0016: Owner-Approved Omnibus Merges](ADR-0016-owner-approved-omnibus-merges.md)
 - AEMS `scripts/omnibus_merge.py` and `docs/engineering/omnibus-merge.md`
+
+## Revision history
+
+- 2026-10-29: Accepted by the owner's merge of [Catylist #52](https://github.com/dlworrell/Catylist/pull/52).
+- 2026-12-07: Clarifications that change no decision. Each answers a fitment
+  finding:
+  - Catylist #57: the Amends line names exactly what changed in the Code
+    (Law 4's text and its enforcement-table row) and says Law 7 is the process
+    used, not the end of a range of laws.
