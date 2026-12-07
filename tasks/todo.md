@@ -59,7 +59,10 @@ publication and hosted qualification are distinct fields.
 **Proposed files:** `.github/workflows/aes-sec-001-governance.yml`, applicable
 caller regression/fixture, and scoped adoption evidence. Target 2-4 files.
 
-- [ ] Crypto, remainder and the coverage-engine pin use the reviewed compatible revision.
+- [ ] The crypto and remainder caller pins use the reviewed compatible revision.
+      The coverage job's checkout of the AEMS coverage engine (same SHA) is not
+      an EVID-01 caller: it runs AEMS scripts and uploads its own fixed path.
+      It is outside WO-02, as in the plan; any change to it needs its own PR.
 - [ ] Each caller has its own exact-subject setup-failure and successful-report evidence.
 - [ ] Existing strict ratchets and election applicability checks remain effective.
 
