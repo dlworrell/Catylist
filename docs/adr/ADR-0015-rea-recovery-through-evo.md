@@ -37,9 +37,14 @@ the task or declaring its remaining criteria complete.
    C source admission, optimization and replay. Its local ADR-0046 and EVO-004
    contract were accepted by the owner on 2026-10-31, tracked by EVO #132. Their local
    serialization, module and execution mechanics remain EVO authority.
-   Review the [EVO proposal PR #134](https://github.com/dlworrell/evo/pull/134)
-   and [EVO-004 at its verified proposal head](https://github.com/dlworrell/evo/blob/197c5160632e7c160aae1dce474eca9898447061/docs/specs/EVO-004-rea-recovery-integration-contract.md);
-   these are contract sources, not implementation evidence.
+   The accepted texts are
+   [ADR-0046](https://github.com/dlworrell/evo/blob/c50eda023d464d30cc1d6de2e1d45f69190cd9d1/docs/adr/ADR-0046-rea-assisted-recovery-and-source-admission.md)
+   and [EVO-004](https://github.com/dlworrell/evo/blob/c50eda023d464d30cc1d6de2e1d45f69190cd9d1/docs/specs/EVO-004-rea-recovery-integration-contract.md)
+   at `c50eda0`, the merge of [EVO #150](https://github.com/dlworrell/evo/pull/150)
+   that accepted them; these are contract sources, not implementation evidence.
+   Both were first proposed in [EVO #134](https://github.com/dlworrell/evo/pull/134);
+   [EVO-004 at that proposal head](https://github.com/dlworrell/evo/blob/197c5160632e7c160aae1dce474eca9898447061/docs/specs/EVO-004-rea-recovery-integration-contract.md)
+   (`197c516`) is earlier text kept as lineage, not the accepted contract.
 2. *(Amended 2026-11-06, Amendment 1.)* **REA is ingested into EVO.** Its full
    source, taken from the newest upstream `morluto/rea`, becomes a governed
    `rea/` scope inside `dlworrell/evo` (a governed product). EVO maintains it,
@@ -172,3 +177,10 @@ This amendment updates the ecosystem relationship to match:
    govern it. EVO records which upstream commit each sync takes.
 4. **Unchanged.** Decisions 1, 3, 4 and 5 stand. REA analysis is still
    evidence, not admitted C. Native REA evidence is still kept unchanged.
+
+## Revision history
+
+- 2026-12-07: Clarifications that change no decision. Each answers a fitment
+  finding:
+  - Catylist #61: the EVO contract links point at the accepted ADR-0046 and
+    EVO-004 (EVO #150), and the proposal head is labelled as lineage.
