@@ -47,8 +47,12 @@ lands. An omnibus keeps that decision with the owner.
      repository;
    - a **release candidate**: base `main` (the default branch), head branch
      `fitment` in the same repository;
-   - an **automation pull request**: head branch under `automation/` that
-     ring-0 opened under ADR-0012.
+   - an **automation pull request**: head branch under `automation/` in the
+     same repository, that ring-0 opened under ADR-0012. This class fixes no
+     base of its own: the base is the one the omnibus manifest lists for the
+     entry, checked under rule 3. ADR-0012 and ADR-0013 §1 already decide
+     which base ring-0 opens it against: the default branch, or `dev-daily`
+     once the repository has adopted ADR-0013.
 
    Any other ring-0-authored pull request is refused, as before.
 3. **The usual gates still apply, on the approved commit.** Every check
@@ -126,3 +130,6 @@ the owner merges them by hand.
   - Catylist #57: the Amends line names exactly what changed in the Code
     (Law 4's text and its enforcement-table row) and says Law 7 is the process
     used, not the end of a range of laws.
+  - Catylist #58: decision 2's automation class states the same-repository
+    term the other two classes have, and that its base is the one the
+    manifest lists (rule 3), as ADR-0012 and ADR-0013 §1 already set it.
