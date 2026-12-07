@@ -3,8 +3,8 @@
 Status: Accepted
 Owner: Catylist
 Date: 2026-10-26 (America/Los_Angeles)
-Decision authority: Donovan Worrell; accepted 2026-10-31
-Amended: 2026-11-06, Amendment 1 (REA is ingested into EVO), owner approval recorded by merging this pull request (Catylist Code, Law 4); companion to EVO ADR-0046 Amendment 1, merged in EVO #186
+Decision authority: Donovan Worrell; accepted 2026-10-31 by the owner's merge of [Catylist #59](https://github.com/dlworrell/Catylist/pull/59) (merge commit `394d9c6`). EVO's ADR-0046 and EVO-004 were accepted the same day by the owner's merge of [EVO #150](https://github.com/dlworrell/evo/pull/150)
+Amended: 2026-11-06, Amendment 1 (REA is ingested into EVO), owner approval recorded by the merge of [Catylist #64](https://github.com/dlworrell/Catylist/pull/64) (merge commit `1497e61`; Catylist Code, Law 4); companion to EVO ADR-0046 Amendment 1, merged in EVO #186
 Amends: [Catalyst Ecosystem Architecture](../architecture/catalyst-ecosystem.md), by adding the relationship below
 Builds on: [ADR-003](ADR-003-authority-chain.md), [ADR-0004](ADR-0004-governed-project-scopes.md), [ADR-0006](ADR-0006-default-branch-protection-and-signed-commits.md), [ADR-0007](ADR-0007-governed-check-in-and-shared-automation.md)
 Tracking: [EVO #132](https://github.com/dlworrell/evo/issues/132)
@@ -184,3 +184,6 @@ This amendment updates the ecosystem relationship to match:
   finding:
   - Catylist #61: the EVO contract links point at the accepted ADR-0046 and
     EVO-004 (EVO #150), and the proposal head is labelled as lineage.
+  - Catylist #62: the header cites the records of the owner's decisions:
+    Catylist #59 (acceptance), EVO #150 (EVO-side acceptance) and
+    Catylist #64 (Amendment 1).
