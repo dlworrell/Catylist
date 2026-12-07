@@ -1,6 +1,8 @@
 # Proposed ecosystem rollout work orders
 
-Status: Proposed; no implementation work order activated by this planning PR
+Status: Proposed work orders; none activated. The owner merged the plan they
+belong to through [PR #66](https://github.com/dlworrell/Catylist/pull/66) at `ab86df2` (see the
+[plan's status](plan.md)).
 
 Prepared by: ChatGPT for @dlworrell
 
@@ -331,7 +333,8 @@ repair before any renewed completion/production declaration.
 
 ## Checkpoint record
 
-- [ ] Plan reviewed against its exact published head by Donovan.
+- [x] Plan decided at its exact published head: Donovan merged [PR #66](https://github.com/dlworrell/Catylist/pull/66)
+      at `ab86df2` on 2026-11-30 (merge commit `e565780`).
 - [ ] Stage A completed: evidence publication and operational prerequisites qualified.
 - [ ] Stages B-D completed: authority, shared contracts and generation/recovery proven.
 - [ ] Stages E-F completed: pilot and complete monorepo migration evidenced.
