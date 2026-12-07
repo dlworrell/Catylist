@@ -73,7 +73,9 @@ the task or declaring its remaining criteria complete.
 6. **Use EVO's existing repository governance.** The planned companion modules
    are ordinary directories in EVO's repository-level remainder, not a new
    repository or a separately governed scope. *(Amendment 1: ingested REA code is the
-   exception. It is its own ADR-0004 scope, `rea/`, declared in EVO's manifest.)* A future formal scope must satisfy
+   exception. It is its own ADR-0004 scope, `rea/`, which EVO's manifest must
+   declare. [EVO #189](https://github.com/dlworrell/evo/pull/189) declared it on 2026-11-07
+   ([manifest at `88eef88`](https://github.com/dlworrell/evo/blob/88eef8895c8361d112ef326c926b94de61b44b4d/aes-manifest.yaml#L72-L93)).)* A future formal scope must satisfy
    ADR-0004's ownership, standards, dependencies and exhaustive coverage rules,
    with actual scope-aware enforcement verified before reliance on it.
 
@@ -168,7 +170,8 @@ This amendment updates the ecosystem relationship to match:
 1. **Ownership.** REA code inside EVO is EVO's, under EVO's existing
    `governed-product` classification. Catalyst enforcement (rulesets, ring 0,
    fitment) reaches it through EVO, and EVO's manifest must declare the scope
-   per ADR-0004.
+   per ADR-0004. [EVO #189](https://github.com/dlworrell/evo/pull/189) declared it on 2026-11-07
+   ([manifest at `88eef88`](https://github.com/dlworrell/evo/blob/88eef8895c8361d112ef326c926b94de61b44b4d/aes-manifest.yaml#L72-L93)).
 2. **The fork.** `dlworrell/rea` keeps its `external-reference` inventory entry.
    Nothing in Catylist depends on it once ingestion lands. Retiring, archiving or
    keeping it as a mirror is a separate owner decision. This amendment changes
@@ -187,3 +190,6 @@ This amendment updates the ecosystem relationship to match:
   - Catylist #62: the header cites the records of the owner's decisions:
     Catylist #59 (acceptance), EVO #150 (EVO-side acceptance) and
     Catylist #64 (Amendment 1).
+  - Catylist #67: decision 6 and Amendment 1 item 1 use one wording for the
+    `rea/` scope (EVO's manifest must declare it) and both link the EVO
+    change that declared it.
