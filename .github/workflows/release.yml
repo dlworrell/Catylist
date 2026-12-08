@@ -5,6 +5,8 @@ name: Release
 # refuses unless every check run and commit status on main's head passed,
 # then parks at the `release` environment until the owner approves. Only the
 # approved job creates the v<version> tag, which ADR-0006 makes immutable.
+# How to dispatch and approve, and the environment setup the approval
+# depends on: docs/RELEASING.md.
 
 on:
   workflow_dispatch:
@@ -105,6 +107,9 @@ jobs:
     name: Publish (parks for owner approval)
     needs: verify
     runs-on: ubuntu-24.04
+    # Parks here only if the `release` environment exists with the owner as
+    # required reviewer and deployments limited to main (docs/RELEASING.md).
+    # A missing environment is created unprotected and does not wait.
     environment: release
     permissions:
       contents: write
