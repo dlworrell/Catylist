@@ -71,6 +71,7 @@ Each ADR should record:
 | [ADR-0016](ADR-0016-owner-approved-omnibus-merges.md) | Owner-Approved Omnibus Merges | Accepted | 2026-10-29 |
 | [ADR-0017](ADR-0017-omnibus-approval-of-ring-0-pull-requests.md) | Omnibus Approval of Ring 0 Pull Requests (Code 1.2.0) | Accepted | 2026-10-29 |
 | [ADR-0018](ADR-0018-retire-the-draft-status.md) | Retire the Draft Status | Accepted | 2026-12-03 |
+| [ADR-0019](ADR-0019-temporary-suspension-of-law-4-agent-restrictions.md) | Temporary Suspension of Law 4's Agent Restrictions (24 hours from acceptance) | Accepted | 2026-12-08 |
 
 ADR-0008 is historical proposal lineage superseded within ADR-0007; the distinct CodeQL proposal uses ADR-0009 without reusing that identity.
 
