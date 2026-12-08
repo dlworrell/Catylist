@@ -59,9 +59,10 @@ repositories is not yet complete.
 - [ADR-0006 — Default-Branch Protection and Signed Commits](docs/adr/ADR-0006-default-branch-protection-and-signed-commits.md)
 - [ADR-0007 — Governed Check-In and Shared Automation](docs/adr/ADR-0007-governed-check-in-and-shared-automation.md)
 - [Repository inventory](inventory/repositories.json) (machine-readable; authoritative under ADR-0006)
+- [Releasing](docs/RELEASING.md): dispatching and approving a release, and the `release` environment it needs (ADR-0013 §5)
 - [Architecture decision records](docs/adr/)
 - [Engineering profiles and reports](docs/engineering/)
-- [Proposed ecosystem rollout plan](tasks/plan.md) and [work-order index](tasks/todo.md)
+- [Ecosystem rollout plan](tasks/plan.md) (merged by the owner in PR #66) and [work-order index](tasks/todo.md)
 - [Architecture and production reviews](docs/reviews/)
 
 ADR-0007 is accepted for every project-owned or organizational repository in
@@ -108,6 +109,7 @@ standards, and relationships to the rest of Catalyst.
 Catylist is active and is evolving from a minimal umbrella repository into the
 authoritative program-level governance specification for Catalyst. CAT-001,
 CAT-002, and CAT-003 are adopted architecture (ADR-0018). CAT-CON-001 is a
-merged, adopted implementation increment with downstream adoption and production-baseline
-qualification still open. Prior review artifacts remain preserved and
+merged implementation increment with Adopted document status (ADR-0018);
+adoption by downstream repositories and production-baseline qualification
+are still open. Prior review artifacts remain preserved and
 addressable as lineage rather than being rewritten out of history.
