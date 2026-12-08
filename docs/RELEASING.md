@@ -44,7 +44,9 @@ Before anything is published, `Verify main` refuses when:
 - the tag already exists, or `git ls-remote` cannot tell whether it does;
 - any check run on `main`'s head has not passed (success, neutral or
   skipped), any commit status on it is not success, or there are none at
-  all. The workflow's own jobs are left out by run id.
+  all. Every run of the Release workflow on that commit is left out by
+  run id, so an earlier refused, rejected or parked run cannot block a
+  later one.
 
 To abandon a parked run, choose **Reject** in **Review deployments** or cancel
 the run. Nothing is tagged until the approval.
