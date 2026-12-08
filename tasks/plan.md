@@ -1,6 +1,11 @@
 # Catalyst ecosystem rollout plan
 
-Status: Proposed; awaiting Donovan Worrell's review of the exact PR head
+Status: Merged by the decision authority. Donovan Worrell merged [PR #66](https://github.com/dlworrell/Catylist/pull/66)
+at its reviewed head [`ab86df2`](https://github.com/dlworrell/Catylist/commit/ab86df2d1d7086fe008d682095db1202d153237a) on 2026-11-30 (merge commit `e565780`). As with
+other owner-merged governance pull requests, that merge is the owner's recorded
+decision on this plan (Catylist Code, Law 4); no separate approval comment
+exists, and this status line is not an approval written on his behalf. No work
+order has been activated yet ([todo.md](todo.md)).
 
 Prepared: 2026-11-30 (America/Los_Angeles)
 
@@ -22,14 +27,15 @@ and [ADR-0013](../docs/adr/ADR-0013-daily-fitment-and-release-branches.md).
 
 ## Approval and scope
 
-This PR proposes one dependency-ordered delivery plan for completing the
-existing ecosystem rollout. It changes planning documentation only. No
+[PR #66](https://github.com/dlworrell/Catylist/pull/66) proposed this dependency-ordered delivery plan for completing the
+existing ecosystem rollout. It changed planning documentation only. No
 implementation, repository classification, adopted standard, required check,
-credential, runner, ruleset, release, or closure decision changes with this PR.
+credential, runner, ruleset, release, or closure decision changed with that PR.
 
-The requested decision is to approve the sequence, the coverage contract, the
-proposed crypto pilot, and the acceptance criteria below. Record that decision
-against the reviewed commit in this PR. The implementing agent does not record
+The decision requested in PR #66 was to approve the sequence, the coverage
+contract, the proposed crypto pilot, and the acceptance criteria below,
+recorded against the reviewed commit. The owner's merge of PR #66 at `ab86df2`
+is that record (see Status). The implementing agent does not record
 approval on Donovan's behalf. A GitHub-verified publication signature proves
 commit provenance; it does not constitute human approval of the plan.
 
@@ -42,8 +48,8 @@ this plan is not a claim that those later changes have been approved or run.
 Topic PRs target `dev-daily`; promotions follow `dev-daily` -> `fitment` ->
 `main`. Donovan reviews the actual candidate; agents never supply his approval.
 Use verified commits throughout and preserve the existing merge-commit-only,
-signature, history, and no-bypass protections. This plan does not authorize
-merging or releasing this PR.
+signature, history, and no-bypass protections. This plan did not authorize
+merging or releasing PR #66; the owner merged it.
 
 ## 1. Engineering model and current evidence
 
@@ -342,7 +348,7 @@ it never substitutes for owner approval or missing required evidence.
 
 ### 3.7 File mutation manifest
 
-The complete file delta proposed by **this PR** is:
+The complete file delta proposed by **PR #66** was:
 
 | Change | Path | Responsibility |
 |---|---|---|
@@ -356,7 +362,7 @@ actual base and split each into reviewable PRs before implementation.
 
 ## 4. Validation and acceptance
 
-### 4.1 Validate this planning PR
+### 4.1 Validate the planning PR (#66)
 
 - Verify the diff is exactly the three Markdown files in section 3.7; check
   local links, whitespace, repository roster, source SHAs, and dependency order.
@@ -430,7 +436,7 @@ continues to govern production declarations and unresolved hardware evidence.
 
 | Change | Recovery action | Evidence retained |
 |---|---|---|
-| This plan PR | Close unmerged PR, or revert the documentation by normal signed PR | Review, original plan commit and decision history |
+| This plan (PR #66, merged) | Revert the documentation by normal signed PR | Review, original plan commit and decision history |
 | Reusable workflow/evaluator | Restore prior known-good full-SHA pin through signed PR; preserve indeterminate/failure evidence while correction is reviewed | Old/new pins, failed run, reviewed revert and requalification |
 | Scope/manifest migration | Revert manifest and ledgers together; restore file ownership and conserved dispositions; re-run full coverage | Mapping, counts, prior ledgers, before/after coverage |
 | Contract/schema update | Use the documented compatible reader/version; preserve original records and migration fixtures | Source/target versions, loss/compatibility report and rollback test |

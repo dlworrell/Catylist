@@ -1,6 +1,8 @@
 # Proposed ecosystem rollout work orders
 
-Status: Proposed; no implementation work order activated by this planning PR
+Status: Proposed work orders; none activated. The owner merged the plan they
+belong to through [PR #66](https://github.com/dlworrell/Catylist/pull/66) at `ab86df2` (see the
+[plan's status](plan.md)).
 
 Prepared by: ChatGPT for @dlworrell
 
@@ -57,7 +59,10 @@ publication and hosted qualification are distinct fields.
 **Proposed files:** `.github/workflows/aes-sec-001-governance.yml`, applicable
 caller regression/fixture, and scoped adoption evidence. Target 2-4 files.
 
-- [ ] Crypto, remainder and the coverage-engine pin use the reviewed compatible revision.
+- [ ] The crypto and remainder caller pins use the reviewed compatible revision.
+      The coverage job's checkout of the AEMS coverage engine (same SHA) is not
+      an EVID-01 caller: it runs AEMS scripts and uploads its own fixed path.
+      It is outside WO-02, as in the plan; any change to it needs its own PR.
 - [ ] Each caller has its own exact-subject setup-failure and successful-report evidence.
 - [ ] Existing strict ratchets and election applicability checks remain effective.
 
@@ -331,7 +336,8 @@ repair before any renewed completion/production declaration.
 
 ## Checkpoint record
 
-- [ ] Plan reviewed against its exact published head by Donovan.
+- [x] Plan decided at its exact published head: Donovan merged [PR #66](https://github.com/dlworrell/Catylist/pull/66)
+      at `ab86df2` on 2026-11-30 (merge commit `e565780`).
 - [ ] Stage A completed: evidence publication and operational prerequisites qualified.
 - [ ] Stages B-D completed: authority, shared contracts and generation/recovery proven.
 - [ ] Stages E-F completed: pilot and complete monorepo migration evidenced.
