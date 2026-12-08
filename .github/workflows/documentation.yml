@@ -21,3 +21,6 @@ jobs:
 
       - name: Validate governance documentation and manifest
         run: python3 scripts/validate_repository.py
+
+      - name: Test the release gate (scripts/release_gate.py)
+        run: python3 -m unittest discover -s tests -v

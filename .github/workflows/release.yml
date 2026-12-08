@@ -34,40 +34,29 @@ jobs:
     outputs:
       sha: ${{ steps.target.outputs.sha }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Every refusal below is decided by scripts/release_gate.py, so it is
+      # tested (tests/test_release_gate.py, run by Documentation validation).
       - name: Refuse anything but main and a plain version
         env:
           REF: ${{ github.ref }}
           VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          if [ "$REF" != "refs/heads/main" ]; then
-            echo "::error::Releases are cut from main only (dispatched from $REF)."
-            exit 1
-          fi
-          if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'; then
-            echo "::error::Version must look like 0.1.0 or 0.1.0-rc.1."
-            exit 1
-          fi
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+          python3 scripts/release_gate.py ref "$REF"
+          python3 scripts/release_gate.py version "$VERSION"
       - name: Refuse an existing tag
         env:
           VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          # --exit-code returns 2 only when no ref matches. Any other non-zero
-          # status (network, auth, a bad remote) means the answer is unknown,
-          # so it refuses rather than reading the failure as "tag absent".
+          # The script refuses on exit 0 (tag exists) and on any status but 2
+          # (the lookup failed, so the answer is unknown).
           status=0
           git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" >/dev/null || status=$?
-          case "$status" in
-            0) echo "::error::Tag v$VERSION already exists; release tags are immutable."
-               exit 1 ;;
-            2) echo "Tag v$VERSION does not exist yet." ;;
-            *) echo "::error::git ls-remote failed (exit $status); cannot tell whether v$VERSION exists, so the release is refused."
-               exit 1 ;;
-          esac
+          python3 scripts/release_gate.py tag-lookup "$status" "$VERSION"
       - name: Require every check on main's head to have passed
         env:
           GH_TOKEN: ${{ github.token }}
@@ -76,43 +65,19 @@ jobs:
         run: |
           set -euo pipefail
           sha=$(git rev-parse HEAD)
-          # Check runs. Every run of this Release workflow on this commit is
-          # left out, not only the current one. A dispatched run's jobs report
-          # check runs on main's head, so an earlier run that was refused (tag
-          # exists, ls-remote failed), rejected at the release environment or
-          # is still parked would otherwise make every later release of the
-          # same commit fail here. Runs are matched by run id (details_url is
-          # .../actions/runs/<run_id>/job/<id>), not by job name, so renaming a
-          # job cannot make the gate count its own runs. The current run is
-          # added explicitly in case the runs list lags.
+          gh api --paginate "repos/$REPO/commits/$sha/check-runs?per_page=100" \
+            --jq '.check_runs[] | {name, status, conclusion, details_url}' > "$RUNNER_TEMP/check-runs.jsonl"
+          gh api --paginate "repos/$REPO/commits/$sha/status?per_page=100" \
+            --jq '.statuses[] | {context, state}' > "$RUNNER_TEMP/statuses.jsonl"
+          # Every run of this workflow on the commit; the script leaves their
+          # jobs out (see its docstring for why earlier runs must not count).
           workflow_id=$(gh api "repos/$REPO/actions/runs/$RUN_ID" --jq '.workflow_id')
-          own=$( { echo "$RUN_ID"
-                   gh api --paginate "repos/$REPO/actions/workflows/$workflow_id/runs?head_sha=$sha&per_page=100" \
-                     --jq '.workflow_runs[].id'; } | sort -u | tr '\n' ' ')
-          export RELEASE_RUNS=" $own"
-          runs=$(gh api --paginate "repos/$REPO/commits/$sha/check-runs?per_page=100" \
-            --jq '.check_runs[]
-                  | select(((((.details_url // "") | capture("/actions/runs/(?<id>[0-9]+)/") | .id) // "") as $id
-                            | $id != "" and (env.RELEASE_RUNS | contains(" " + $id + " "))) | not)
-                  | [.name, .status, (.conclusion // "")] | @tsv')
-          # Commit statuses (the older statuses API that some integrations use).
-          # The combined endpoint gives the latest state per context; each must
-          # be success. A commit with no statuses has nothing to refuse here.
-          statuses=$(gh api --paginate "repos/$REPO/commits/$sha/status?per_page=100" \
-            --jq '.statuses[] | [.context, "status", .state] | @tsv')
-          if [ -z "$runs$statuses" ]; then
-            echo "::error::No check has run on main's head ($sha); nothing proves it is releasable."
-            exit 1
-          fi
-          bad=$(printf '%s\n' "$runs" | awk -F'\t' 'NF && ($2 != "completed" || ($3 != "success" && $3 != "neutral" && $3 != "skipped"))'
-                printf '%s\n' "$statuses" | awk -F'\t' 'NF && $3 != "success"')
-          if [ -n "$bad" ]; then
-            echo "::error::Not every check on main's head ($sha) passed:"
-            printf '%s\n' "$bad"
-            exit 1
-          fi
-          count=$(printf '%s\n%s\n' "$runs" "$statuses" | grep -c .)
-          echo "All $count checks and statuses on $sha passed." >> "$GITHUB_STEP_SUMMARY"
+          gh api --paginate "repos/$REPO/actions/workflows/$workflow_id/runs?head_sha=$sha&per_page=100" \
+            --jq '.workflow_runs[].id' > "$RUNNER_TEMP/release-runs.txt"
+          python3 scripts/release_gate.py checks --check-runs "$RUNNER_TEMP/check-runs.jsonl" \
+            --statuses "$RUNNER_TEMP/statuses.jsonl" --run-id "$RUN_ID" \
+            --release-runs "$RUNNER_TEMP/release-runs.txt" --sha "$sha" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Record the tested commit
         id: target
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"

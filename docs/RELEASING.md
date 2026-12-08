@@ -48,6 +48,10 @@ Before anything is published, `Verify main` refuses when:
   run id, so an earlier refused, rejected or parked run cannot block a
   later one.
 
+Each of these refusals is decided by `scripts/release_gate.py` and pinned by
+`tests/test_release_gate.py`, which the Documentation validation workflow runs
+on every pull request.
+
 To abandon a parked run, choose **Reject** in **Review deployments** or cancel
 the run. Nothing is tagged until the approval.
 
