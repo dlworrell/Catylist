@@ -51,6 +51,16 @@ Before anything is published, `Verify main` refuses when:
 To abandon a parked run, choose **Reject** in **Review deployments** or cancel
 the run. Nothing is tagged until the approval.
 
+## Check for release-gate regressions locally
+
+Run `python3 -m unittest discover -s tests -p test_release_workflow.py -v`
+with Bash and `jq` installed. The tests execute the two verification steps
+from the workflow with local Git and GitHub fixtures. They check tag lookup,
+release run ID exclusion, commit statuses, and missing evidence. They do not
+contact GitHub, dispatch a release, or create a tag.
+The Documentation validation workflow runs the same suite on pull requests
+and pushes to `dev-daily`, `fitment`, and `main`.
+
 ## One-time setup: the `release` environment
 
 The approval in step 6 depends on the `release` environment in the
