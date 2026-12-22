@@ -21,3 +21,6 @@ jobs:
 
       - name: Validate governance documentation and manifest
         run: python3 scripts/validate_repository.py
+
+      - name: Run release workflow regression tests
+        run: python3 -m unittest discover -s tests -p test_release_workflow.py -v
