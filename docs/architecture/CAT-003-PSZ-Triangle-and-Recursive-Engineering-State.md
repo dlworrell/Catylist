@@ -3,7 +3,7 @@
 Status: Adopted  
 Owner: Catylist  
 Type: Program architecture  
-Lifecycle: Proposed  
+Lifecycle: Adopted  
 Depends on: CAT-001, CAT-002  
 Preserves: CAT-002 intent/realization/evidence model as a prior PSZ representation
 
