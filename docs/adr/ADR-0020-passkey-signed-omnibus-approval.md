@@ -1,17 +1,23 @@
 # ADR-0020: Passkey-Signed Omnibus Approval
 
-Status: Proposed
+Status: Accepted
 Owner: Catylist
 Date: 2026-12-23
 Decision authority: Donovan Worrell
 AI-assisted drafting: Claude; no independent review asserted (ADR-0007 §2.6).
-Acceptance: merging this record while it says Proposed does not accept it. It
-is accepted when the owner merges a change that sets Status to Accepted.
-Would amend, once accepted:
+Acceptance: by the owner's merge of
+[Catylist #98](https://github.com/dlworrell/Catylist/pull/98).
+Takes effect: in the steps under Rollout and recovery. Until rollout step 1 is
+released, omnibus pull requests stay in AEMS under ADR-0016 as before. Until
+the owner completes step 4, a missing signature is reported but does not stop
+a merge.
+Amends:
 [ADR-0016](ADR-0016-owner-approved-omnibus-merges.md) rules 1, 2 and 4 (the
 omnibus, its approver list and its approval record move from AEMS to
 Catylist; merging the omnibus is no longer enough on its own) and rule 6
-(what a re-run needs)
+(what a re-run needs); and
+[ADR-0017](ADR-0017-omnibus-approval-of-ring-0-pull-requests.md) rule 5, where
+it names AEMS `dev-daily` as the approval branch
 Builds on: [ADR-0000](ADR-0000-catylist-code-of-conduct.md),
 [ADR-0006](ADR-0006-default-branch-protection-and-signed-commits.md),
 [ADR-0010](ADR-0010-ring-0-input-gate-and-trust.md),
@@ -178,12 +184,14 @@ This record does not claim more than it delivers:
 - **It is not a commit signature.** It proves approval of a commit. Commit
   signing under ADR-0006 is unchanged.
 
-## Decisions left to the owner
+## Owner's choices
 
-| Question | Recommendation |
+The owner settled these on 2026-12-23:
+
+| Question | Choice |
 |---|---|
-| Host name for the approval page | `approve.just-a-geek.com`, pointed at Catylist's GitHub Pages site. The page stays in Catylist either way. Without its own name it would be `dlworrell.github.io/Catylist`, a host that every other project page of the account shares. Changing the name later means enrolling again. |
-| Backup method | An authenticator code, suggested by the owner. It is free and already on the phone. A hardware security key is stronger, and can be added later. |
+| Host name for the approval page | `approve.just-a-geek.com`, pointed at Catylist's GitHub Pages site. The page stays in Catylist. Without its own name it would be `dlworrell.github.io/Catylist`, a host that every other project page of the account shares. Changing the name later means enrolling again. |
+| Backup method | An authenticator code. It is free and already on the phone. A hardware security key is stronger, and can be added later. |
 | Default mode | Individual, as rule 3 says |
 
 ## Rollout and recovery
@@ -285,4 +293,5 @@ Catylist `main`.
 
 ## Revision history
 
-- 2026-12-23: Proposed.
+- 2026-12-23: Proposed, then accepted by the owner's merge of
+  [Catylist #98](https://github.com/dlworrell/Catylist/pull/98).
