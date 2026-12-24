@@ -95,6 +95,15 @@ never leave the phone.
    may not enroll a passkey, operate the approval page, or ask the owner for a
    passcode. A request for the passcode in a chat, comment or web page is
    always illegitimate.
+10. **It applies equally to every governed repository.** The rule is the same
+    for every repository the inventory lists as `project-owned` or
+    `organizational`, whatever its class: authority, control-plane, product,
+    experimental or organizational. No repository opts out, sets a weaker mode
+    or gets a different start date; enforcement turns on for all of them at
+    once. A repository added later is covered from the day it is classified.
+    The only exception is a waiver ADR under Law 2, with an owner, a reason
+    and an expiry date. External-reference repositories are not governed and
+    are not affected.
 
 ## Limits
 
@@ -136,7 +145,7 @@ This record does not claim more than it delivers:
 3. **Trial on `ruleset-sandbox`:** one omnibus that must merge, and one
    refused for each class in rule 6. Record the results in the ledger.
 4. **The owner turns on enforcement** in `config/omnibus.json` by a separate
-   pull request.
+   pull request, for every governed repository at once.
 
 If a passkey is lost, the owner signs with the second one and removes the lost
 one. If both are lost, or the page is down, omnibus merges stop, but the owner
@@ -176,7 +185,8 @@ AEMS `main`.
 - **AEMS** owns the implementation: `scripts/omnibus_merge.py`,
   `config/omnibus.json`, the registry, the page and the ring-0 sweep.
 - **`ruleset-sandbox`** hosts the trial.
-- Other governed repositories need no change.
+- **Every governed repository** is bound equally (rule 10). None needs a file
+  change, because the check runs once in AEMS for entries from all of them.
 
 ## Related documents
 
