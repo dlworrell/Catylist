@@ -8,8 +8,10 @@ AI-assisted drafting: Claude; no independent review asserted (ADR-0007 §2.6).
 Acceptance: merging this record while it says Proposed does not accept it. It
 is accepted when the owner merges a change that sets Status to Accepted.
 Would amend, once accepted:
-[ADR-0016](ADR-0016-owner-approved-omnibus-merges.md) rule 2 (merging the
-omnibus is no longer enough on its own) and rule 6 (what a re-run needs)
+[ADR-0016](ADR-0016-owner-approved-omnibus-merges.md) rules 1, 2 and 4 (the
+omnibus, its approver list and its approval record move from AEMS to
+Catylist; merging the omnibus is no longer enough on its own) and rule 6
+(what a re-run needs)
 Builds on: [ADR-0000](ADR-0000-catylist-code-of-conduct.md),
 [ADR-0006](ADR-0006-default-branch-protection-and-signed-commits.md),
 [ADR-0010](ADR-0010-ring-0-input-gate-and-trust.md),
@@ -37,38 +39,61 @@ agent. The phone uses it only after Face ID, Touch ID or the device passcode,
 and it signs exactly the data it is given. The passcode and biometric data
 never leave the phone.
 
+ADR-0016 also keeps the omnibus and its approver list in AEMS, so the
+repository that carries out merges also decides who may approve them. The
+owner has directed that approval belong to Catylist, the head of the program.
+That matches the authority chain in
+[ADR-003](ADR-003-authority-chain.md): Catylist decides, and AEMS enforces.
+
 ## Decision
 
 1. **An omnibus needs two approvals from the owner:** a passkey signature for
    its entries, and the merge ADR-0016 rule 2 already requires. Neither is
    enough alone. ring-0 merges nothing until both are verified.
-2. **Each pull request is signed individually by default.** One Face ID or
+2. **Approval is kept in Catylist.** Catylist holds everything that decides
+   an approval, under `approvals/`:
+
+   | Path | Holds |
+   |---|---|
+   | `approvals/omnibus/<id>.json` | The manifests. An omnibus pull request is opened in Catylist and merged into its `dev-daily`. |
+   | `approvals/policy.json` | The approvers, the approval branch, and whether signatures are enforced |
+   | `approvals/owner-passkeys.json` | The registered passkeys (rule 8) |
+   | `approvals/page/` | The approval page (rule 9) |
+   | `ring0/approvals` branch | The statements issued, the signatures received and the result of checking them |
+
+   AEMS keeps only the machinery: the executor, the ring-0 key and the merge
+   ledger. It reads policy and passkeys from Catylist `main`, holds no copy of
+   either, and refuses to run if it cannot read them. The ring-0 key does not
+   move. AEMS therefore checks Catylist for approved manifests on a schedule,
+   at least every 30 minutes, and the owner can also start a run by hand.
+3. **Each pull request is signed individually by default.** One Face ID or
    passcode check signs one entry. For a large batch the manifest may set
    `"approval": "batch"`, where one signature covers every entry. The page and
    ring-0's comment state the mode before the owner merges.
-3. **What is signed.** For each signature ring-0 issues an *approval
-   statement* and records it in `ring0/ledger`. It holds the omnibus pull
-   request and its head commit; the manifest's id and SHA-256; the repository,
+4. **What is signed.** For each signature ring-0 issues an *approval
+   statement* and records it on Catylist's `ring0/approvals`
+   branch. It holds the omnibus pull request and its head commit; the
+   manifest's id and SHA-256; the repository,
    pull request number, base and head commit of the entry, or of every entry
    in batch mode; a random 32-byte nonce; and an expiry 24 hours after issue.
    The passkey challenge is the SHA-256 of a fixed version label followed by
    the statement in canonical JSON. A signature is therefore useless for any
    other commit, pull request, manifest or request.
-4. **How the owner signs.** ring-0 comments on the omnibus pull request with a
+5. **How the owner signs.** ring-0 comments on the omnibus pull request with a
    link to the approval page. The page shows each entry's title, commit and
    checks. The owner approves each one, copies the result, and pastes it as a
    comment on the omnibus pull request. The result is not secret. The page has
    no login and holds no token.
-5. **ring-0 verifies before the owner merges.** It replies with the entries it
+6. **ring-0 verifies before the owner merges.** It replies with the entries it
    read from the verified statements, and posts the check
    `omnibus/owner-passkey` on the omnibus head commit. That reply comes from
-   the ledger, not from the page, so the owner can catch a page that displayed
-   one thing and requested a signature for another.
-6. **The executor verifies again and fails closed.** After the merge, and
+   the recorded statements, not from the page, so the owner can catch a
+   page that displayed one thing and requested a signature for another.
+7. **The executor verifies again and fails closed.** After the merge, and
    before merging the first entry, it checks the signatures for all entries.
    For each it requires:
    - a statement ring-0 issued, unexpired, matching the approved manifest;
-   - a credential listed in the registry (rule 7);
+   - a credential listed in the registry (rule 8);
    - type `webauthn.get`, the exact challenge and origin, no cross-origin use,
      and the hash of the expected relying party ID;
    - the user-present and user-verified flags. A signature without user
@@ -80,22 +105,23 @@ never leave the phone.
    merges. ADR-0016 rule 3 then applies to each entry as before. A re-run
    accepts the same signatures until they expire; after that, new statements
    are issued and signed.
-7. **Registered passkeys.** AEMS `config/owner-passkeys.json` lists each
-   credential's ID, public key and label. The executor reads it from AEMS
+8. **Registered passkeys.** `approvals/owner-passkeys.json` lists each
+   credential's ID, public key and label. The executor reads it from Catylist
    `main`. The first passkey is enrolled by a pull request the owner merges
    after comparing the key fingerprint shown on the phone with the one in the
    file. Later additions and removals must also be signed by a passkey already
    listed. At least two are enrolled before enforcement, on separate devices
    or providers, so losing one does not lock the owner out.
-8. **The approval page is a trust boundary.** It is a static page built from
-   AEMS `main`, on a host name used for nothing else, because a passkey is
-   bound to its host and any page on that host could ask for a signature. It
+9. **The approval page is a trust boundary.** It is a static page published
+   by GitHub Pages from Catylist `main`, on a host name used for nothing else.
+   A passkey is bound to its host name, not to a repository or a path, so any
+   page on that host could ask for a signature. The page
    loads no third-party script and sets a strict content security policy.
-9. **Agents never take part in signing.** An agent may write the manifest. It
-   may not enroll a passkey, operate the approval page, or ask the owner for a
-   passcode. A request for the passcode in a chat, comment or web page is
-   always illegitimate.
-10. **It applies equally to every governed repository.** The rule is the same
+10. **Agents never take part in signing.** An agent may write the manifest. It
+    may not enroll a passkey, operate the approval page, or ask the owner for a
+    passcode. A request for the passcode in a chat, comment or web page is
+    always illegitimate.
+11. **It applies equally to every governed repository.** The rule is the same
     for every repository the inventory lists as `project-owned` or
     `organizational`, whatever its class: authority, control-plane, product,
     experimental or organizational. No repository opts out, sets a weaker mode
@@ -129,29 +155,31 @@ This record does not claim more than it delivers:
 
 | Question | Recommendation |
 |---|---|
-| Host name for the approval page | A new name such as `approve.just-a-geek.com`, on GitHub Pages. Not `dlworrell.github.io`, which other project pages can share, and not the main website. Changing the name later means enrolling again. |
+| Host name for the approval page | `approve.just-a-geek.com`, pointed at Catylist's GitHub Pages site. The page stays in Catylist either way. Without its own name it would be `dlworrell.github.io/Catylist`, a host that every other project page of the account shares. Changing the name later means enrolling again. |
 | Second passkey | A hardware security key, or a device outside the first passkey's sync account |
-| Default mode | Individual, as rule 2 says |
+| Default mode | Individual, as rule 3 says |
 
 ## Rollout and recovery
 
-1. **Build in AEMS,** in report-only mode. Results are recorded and nothing is
-   refused. Tests cover every refusal in rule 6, plus a replayed signature, a
+1. **Add `approvals/` to Catylist and build the executor in AEMS,** in
+   report-only mode. Manifests already approved in AEMS stay there as history
+   and are not moved. New ones go to AEMS until this step is released, then
+   only to Catylist. Results are recorded and nothing is refused. Tests cover every refusal in rule 7, plus a replayed signature, a
    moved head commit, an unlisted credential and a missing entry. The ring-0
    sweep must recognise a pasted approval so that it is not hidden under
    ADR-0010. Comment text is untrusted input and is never passed to a shell.
 2. **Enroll two passkeys** and confirm signing works from the GitHub iPhone
    app and from Safari.
 3. **Trial on `ruleset-sandbox`:** one omnibus that must merge, and one
-   refused for each class in rule 6. Record the results in the ledger.
-4. **The owner turns on enforcement** in `config/omnibus.json` by a separate
-   pull request, for every governed repository at once.
+   refused for each class in rule 7. Record the results in the ledger.
+4. **The owner turns on enforcement** in `approvals/policy.json` by a
+   separate pull request, for every governed repository at once.
 
 If a passkey is lost, the owner signs with the second one and removes the lost
 one. If both are lost, or the page is down, omnibus merges stop, but the owner
 can still merge each pull request directly and enroll again. Turning
 enforcement off is a reviewed pull request that takes effect when it reaches
-AEMS `main`.
+Catylist `main`.
 
 ## Alternatives considered
 
@@ -169,6 +197,12 @@ AEMS `main`.
   a service, a token and a new target. It can be reconsidered if pasting
   proves a burden.
 
+- **Keep approval in AEMS.** Simplest to build, because the omnibus already
+  lives there. Rejected by the owner: the repository that enforces a decision
+  should not also hold the authority to make it.
+- **Run the executor in Catylist too.** Rejected. It would put a second copy of
+  the ring-0 key in another repository, against ADR-0016 rule 7.
+
 ## Consequences
 
 - Holding the owner's GitHub access is no longer enough to approve an omnibus.
@@ -176,17 +210,23 @@ AEMS `main`.
 - Each approval leaves evidence that anyone can check against the public key,
   tied to one commit.
 - Approving takes longer: one check per pull request, one paste and one merge.
-- AEMS gains a page, a credential registry and verification code to maintain.
+- Who may approve, with which key, and whether that is enforced are all decided
+  in Catylist. A change to AEMS alone cannot alter them, though AEMS still runs
+  the check, so its code must be reviewed with the same care.
+- Catylist gains a page and a registry to maintain; AEMS gains verification
+  code.
+- An approved batch can wait up to 30 minutes for the next scheduled run.
 - The Code of Conduct does not change. This strengthens how Law 4 is enforced.
 
 ## Authority and affected repositories
 
-- **Catylist** owns this decision.
-- **AEMS** owns the implementation: `scripts/omnibus_merge.py`,
-  `config/omnibus.json`, the registry, the page and the ring-0 sweep.
+- **Catylist** owns this decision and the approval itself: the omnibus pull
+  requests, approvers, passkeys, page and approval records.
+- **AEMS** owns enforcement: `scripts/omnibus_merge.py`, the ring-0 sweep and
+  the merge ledger. Its `config/omnibus.json` keeps only executor settings.
 - **`ruleset-sandbox`** hosts the trial.
-- **Every governed repository** is bound equally (rule 10). None needs a file
-  change, because the check runs once in AEMS for entries from all of them.
+- **Every governed repository** is bound equally (rule 11). None needs a file
+  change, because the check runs once, for entries from all of them.
 
 ## Related documents
 
