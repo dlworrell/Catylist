@@ -18,6 +18,8 @@ Catylist; merging the omnibus is no longer enough on its own) and rule 6
 (what a re-run needs); and
 [ADR-0017](ADR-0017-omnibus-approval-of-ring-0-pull-requests.md) rule 5, where
 it names AEMS `dev-daily` as the approval branch
+Amended by: [ADR-0021](ADR-0021-authenticator-code-omnibus-approval.md) (the
+authenticator code is the main method; the passkey and its page are deferred)
 Builds on: [ADR-0000](ADR-0000-catylist-code-of-conduct.md),
 [ADR-0006](ADR-0006-default-branch-protection-and-signed-commits.md),
 [ADR-0010](ADR-0010-ring-0-input-gate-and-trust.md),
