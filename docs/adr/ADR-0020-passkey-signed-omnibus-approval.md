@@ -48,7 +48,7 @@ That matches the authority chain in
 ## Decision
 
 1. **An omnibus needs two approvals from the owner:** a passkey signature for
-   its entries, and the merge ADR-0016 rule 2 already requires. Neither is
+   its entries (or, as a backup, an authenticator code under rule 9), and the merge ADR-0016 rule 2 already requires. Neither is
    enough alone. ring-0 merges nothing until both are verified.
 2. **Approval is kept in Catylist.** Catylist holds everything that decides
    an approval, under `approvals/`:
@@ -58,7 +58,7 @@ That matches the authority chain in
    | `approvals/omnibus/<id>.json` | The manifests. An omnibus pull request is opened in Catylist and merged into its `dev-daily`. |
    | `approvals/policy.json` | The approvers, the approval branch, and whether signatures are enforced |
    | `approvals/owner-passkeys.json` | The registered passkeys (rule 8) |
-   | `approvals/page/` | The approval page (rule 9) |
+   | `approvals/page/` | The approval page (rule 10) |
    | `ring0/approvals` branch | The statements issued, the signatures received and the result of checking them |
 
    AEMS keeps only the machinery: the executor, the ring-0 key and the merge
@@ -110,18 +110,33 @@ That matches the authority chain in
    `main`. The first passkey is enrolled by a pull request the owner merges
    after comparing the key fingerprint shown on the phone with the one in the
    file. Later additions and removals must also be signed by a passkey already
-   listed. At least two are enrolled before enforcement, on separate devices
-   or providers, so losing one does not lock the owner out.
-9. **The approval page is a trust boundary.** It is a static page published
-   by GitHub Pages from Catylist `main`, on a host name used for nothing else.
-   A passkey is bound to its host name, not to a repository or a path, so any
-   page on that host could ask for a signature. The page
-   loads no third-party script and sets a strict content security policy.
-10. **Agents never take part in signing.** An agent may write the manifest. It
+   listed, except to replace a lost one (see Rollout and recovery). Before enforcement the owner also has a backup: a second passkey
+   on another device or provider, an authenticator code (rule 9), or both.
+9. **Backup: an authenticator code.** When the passkey or the page is
+   unavailable, the owner may approve one omnibus with a six-digit code from an
+   authenticator app such as Google Authenticator (RFC 6238). The owner starts
+   the AEMS **Omnibus Merge** workflow by hand and enters the omnibus id, its
+   approved head commit and the code. The code:
+   - is checked against the time the run was created, because a run can wait
+     longer than the code lasts, and is accepted once only;
+   - approves the whole omnibus, not single pull requests;
+   - is masked in logs and never written to a comment, a chat or the record;
+   - stops working after five wrong tries, until the owner resets it.
+
+   The record marks the approval `authenticator-code`, so it is never mistaken
+   for a passkey signature. A code cannot enroll or remove a passkey. The
+   shared secret is held only in AEMS's `ring-0` environment and the owner's
+   app. It cannot be kept in Catylist, which is public.
+10. **The approval page is a trust boundary.** It is a static page published
+    by GitHub Pages from Catylist `main`, on a host name used for nothing else.
+    A passkey is bound to its host name, not to a repository or a path, so any
+    page on that host could ask for a signature. The page
+    loads no third-party script and sets a strict content security policy.
+11. **Agents never take part in signing.** An agent may write the manifest. It
     may not enroll a passkey, operate the approval page, or ask the owner for a
-    passcode. A request for the passcode in a chat, comment or web page is
+    passcode or an authenticator code. A request for either in a chat, comment or web page is
     always illegitimate.
-11. **It applies equally to every governed repository.** The rule is the same
+12. **It applies equally to every governed repository.** The rule is the same
     for every repository the inventory lists as `project-owned` or
     `organizational`, whatever its class: authority, control-plane, product,
     experimental or organizational. No repository opts out, sets a weaker mode
@@ -148,6 +163,10 @@ This record does not claim more than it delivers:
 - **Synced passkeys follow the owner's passkey provider account,** such as
   iCloud Keychain, so that account's security matters too. They may report a
   signature counter that is always zero, so the counter is not relied on.
+- **An authenticator code is weaker than a passkey.** It shows the owner had
+  the app, not which commit was approved. It can be phished, and anyone who can
+  read the shared secret can make valid codes. Having it as a backup lowers the
+  protection to that level for anyone who can reach the backup route.
 - **It is not a commit signature.** It proves approval of a commit. Commit
   signing under ADR-0006 is unchanged.
 
@@ -156,7 +175,7 @@ This record does not claim more than it delivers:
 | Question | Recommendation |
 |---|---|
 | Host name for the approval page | `approve.just-a-geek.com`, pointed at Catylist's GitHub Pages site. The page stays in Catylist either way. Without its own name it would be `dlworrell.github.io/Catylist`, a host that every other project page of the account shares. Changing the name later means enrolling again. |
-| Second passkey | A hardware security key, or a device outside the first passkey's sync account |
+| Backup method | An authenticator code, suggested by the owner. It is free and already on the phone. A hardware security key is stronger, and can be added later. |
 | Default mode | Individual, as rule 3 says |
 
 ## Rollout and recovery
@@ -168,16 +187,17 @@ This record does not claim more than it delivers:
    moved head commit, an unlisted credential and a missing entry. The ring-0
    sweep must recognise a pasted approval so that it is not hidden under
    ADR-0010. Comment text is untrusted input and is never passed to a shell.
-2. **Enroll two passkeys** and confirm signing works from the GitHub iPhone
-   app and from Safari.
+2. **Enroll the passkey and the backup,** and confirm that both work from the
+   GitHub iPhone app and from Safari.
 3. **Trial on `ruleset-sandbox`:** one omnibus that must merge, and one
    refused for each class in rule 7. Record the results in the ledger.
 4. **The owner turns on enforcement** in `approvals/policy.json` by a
    separate pull request, for every governed repository at once.
 
-If a passkey is lost, the owner signs with the second one and removes the lost
-one. If both are lost, or the page is down, omnibus merges stop, but the owner
-can still merge each pull request directly and enroll again. Turning
+If the passkey is lost or the page is down, the owner approves with the backup.
+A lost passkey is then replaced by a pull request the owner merges directly,
+with the fingerprint compared again as in rule 8. If the backup is lost too,
+omnibus merges stop, but the owner can still merge each pull request directly. Turning
 enforcement off is a reviewed pull request that takes effect when it reaches
 Catylist `main`.
 
@@ -186,6 +206,11 @@ Catylist `main`.
 - **Lock the GitHub app with Face ID.** Worth doing now and needs no code. It
   protects one app on one phone, covers opening the app rather than each pull
   request, and leaves no evidence the executor can check.
+- **Authenticator codes as the main method.** Much simpler: no page and no host
+  name, and it does stop an agent that holds only the owner's GitHub access.
+  Not chosen as the main method, because a code is not tied to a pull request
+  or commit, so it cannot give the individual signatures the owner asked for.
+  Kept as the backup.
 - **Give an agent or workflow the passcode.** Rejected. It would expose the
   phone and prove nothing about who approved.
 - **A personal SSH or GPG key on the phone.** Gives a true commit signature,
@@ -225,7 +250,7 @@ Catylist `main`.
 - **AEMS** owns enforcement: `scripts/omnibus_merge.py`, the ring-0 sweep and
   the merge ledger. Its `config/omnibus.json` keeps only executor settings.
 - **`ruleset-sandbox`** hosts the trial.
-- **Every governed repository** is bound equally (rule 11). None needs a file
+- **Every governed repository** is bound equally (rule 12). None needs a file
   change, because the check runs once, for entries from all of them.
 
 ## Related documents
@@ -233,6 +258,8 @@ Catylist `main`.
 - [W3C Web Authentication Level 3](https://www.w3.org/TR/webauthn-3/), §7.2
   (verifying an assertion) and §13.4.3 (challenges)
 - [Apple: About the security of passkeys](https://support.apple.com/102195)
+- [RFC 6238](https://datatracker.ietf.org/doc/rfc6238): time-based one-time
+  passwords
 - AEMS `docs/engineering/omnibus-merge.md`
 
 ## Revision history
