@@ -48,8 +48,9 @@ That matches the authority chain in
 ## Decision
 
 1. **An omnibus needs two approvals from the owner:** a passkey signature for
-   its entries (or, as a backup, an authenticator code under rule 9), and the merge ADR-0016 rule 2 already requires. Neither is
-   enough alone. ring-0 merges nothing until both are verified.
+   its entries (or, as a backup, an authenticator code under rule 9), and the
+   merge ADR-0016 rule 2 already requires. Neither is enough alone.
+   ring-0 merges nothing until both are verified.
 2. **Approval is kept in Catylist.** Catylist holds everything that decides
    an approval, under `approvals/`:
 
@@ -110,8 +111,9 @@ That matches the authority chain in
    `main`. The first passkey is enrolled by a pull request the owner merges
    after comparing the key fingerprint shown on the phone with the one in the
    file. Later additions and removals must also be signed by a passkey already
-   listed, except to replace a lost one (see Rollout and recovery). Before enforcement the owner also has a backup: a second passkey
-   on another device or provider, an authenticator code (rule 9), or both.
+   listed, except to replace a lost one (see Rollout and recovery).
+   Before enforcement the owner also has a backup: a second passkey on another
+   device or provider, an authenticator code (rule 9), or both.
 9. **Backup: an authenticator code.** When the passkey or the page is
    unavailable, the owner may approve one omnibus with a six-digit code from an
    authenticator app such as Google Authenticator (RFC 6238). The owner starts
@@ -130,13 +132,19 @@ That matches the authority chain in
 10. **The approval page is a trust boundary.** It is a static page published
     by GitHub Pages from Catylist `main`, on a host name used for nothing else.
     A passkey is bound to its host name, not to a repository or a path, so any
-    page on that host could ask for a signature. The page
-    loads no third-party script and sets a strict content security policy.
+    page on that host could ask for a signature. The page loads no third-party
+    script and sets a strict content security policy.
 11. **Agents never take part in signing.** An agent may write the manifest. It
     may not enroll a passkey, operate the approval page, or ask the owner for a
-    passcode or an authenticator code. A request for either in a chat, comment or web page is
-    always illegitimate.
-12. **It applies equally to every governed repository.** The rule is the same
+    passcode or an authenticator code. A request for either in a chat,
+    comment or web page is always illegitimate.
+12. **The owner is told about every approval.** ring-0 mentions the owner in a
+    comment on the omnibus pull request when an approval is verified or
+    refused, when a backup code is used, and when a passkey is added or
+    removed. GitHub then notifies the owner by email and phone, according to
+    the owner's settings. An alert is a warning, never an approval, and
+    replying to one approves nothing.
+13. **It applies equally to every governed repository.** The rule is the same
     for every repository the inventory lists as `project-owned` or
     `organizational`, whatever its class: authority, control-plane, product,
     experimental or organizational. No repository opts out, sets a weaker mode
@@ -183,7 +191,8 @@ This record does not claim more than it delivers:
 1. **Add `approvals/` to Catylist and build the executor in AEMS,** in
    report-only mode. Manifests already approved in AEMS stay there as history
    and are not moved. New ones go to AEMS until this step is released, then
-   only to Catylist. Results are recorded and nothing is refused. Tests cover every refusal in rule 7, plus a replayed signature, a
+   only to Catylist. Results are recorded and nothing is refused. Tests
+   cover every refusal in rule 7, plus a replayed signature, a
    moved head commit, an unlisted credential and a missing entry. The ring-0
    sweep must recognise a pasted approval so that it is not hidden under
    ADR-0010. Comment text is untrusted input and is never passed to a shell.
@@ -211,6 +220,16 @@ Catylist `main`.
   Not chosen as the main method, because a code is not tied to a pull request
   or commit, so it cannot give the individual signatures the owner asked for.
   Kept as the backup.
+- **Codes sent by email.** Rejected. An agent session can be connected to the
+  owner's mailbox as well as to GitHub, so it could read the code and approve
+  its own work. That is the gap this record exists to close. NIST SP
+  800-63B does not allow email for this purpose either.
+- **Codes sent by SMS.** Stronger than email here, because an agent
+  session does not normally have the owner's texts, but weaker than an
+  authenticator app. A number can be taken over by SIM swap or porting, and NIST SP 800-63B restricts its
+  use. It also needs a paid messaging service, another key, and the owner's
+  number held by a workflow. It gives nothing the authenticator app does not.
+  Email and phone are used for alerts instead (rule 12).
 - **Give an agent or workflow the passcode.** Rejected. It would expose the
   phone and prove nothing about who approved.
 - **A personal SSH or GPG key on the phone.** Gives a true commit signature,
@@ -250,7 +269,7 @@ Catylist `main`.
 - **AEMS** owns enforcement: `scripts/omnibus_merge.py`, the ring-0 sweep and
   the merge ledger. Its `config/omnibus.json` keeps only executor settings.
 - **`ruleset-sandbox`** hosts the trial.
-- **Every governed repository** is bound equally (rule 12). None needs a file
+- **Every governed repository** is bound equally (rule 13). None needs a file
   change, because the check runs once, for entries from all of them.
 
 ## Related documents
@@ -260,6 +279,8 @@ Catylist `main`.
 - [Apple: About the security of passkeys](https://support.apple.com/102195)
 - [RFC 6238](https://datatracker.ietf.org/doc/rfc6238): time-based one-time
   passwords
+- [NIST SP 800-63B](https://pages.nist.gov/800-63-4/sp800-63b.html):
+  authentication and authenticator management
 - AEMS `docs/engineering/omnibus-merge.md`
 
 ## Revision history
