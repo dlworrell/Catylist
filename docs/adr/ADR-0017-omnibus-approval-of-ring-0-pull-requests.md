@@ -9,6 +9,9 @@ Amends: [Catylist Code of Conduct](../../CODE_OF_CONDUCT.md) 1.1.0 → 1.2.0
 Law 7 process);
 [ADR-0016](ADR-0016-owner-approved-omnibus-merges.md) rule 3 (last bullet)
 and rule 5
+Amended by: [ADR-0020](ADR-0020-passkey-signed-omnibus-approval.md) (rule 5:
+the approval branch moves from AEMS to Catylist, in the steps ADR-0020 sets
+out)
 Builds on: [ADR-0000](ADR-0000-catylist-code-of-conduct.md),
 [ADR-0006](ADR-0006-default-branch-protection-and-signed-commits.md),
 [ADR-0012](ADR-0012-ring-0-opens-verified-automation-pull-requests.md),

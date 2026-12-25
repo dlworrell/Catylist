@@ -8,7 +8,10 @@ Amends: [ADR-0012](ADR-0012-ring-0-opens-verified-automation-pull-requests.md)
 rule 3 (ring-0 never merges)
 Amended by: [ADR-0017](ADR-0017-omnibus-approval-of-ring-0-pull-requests.md)
 (rule 3, last bullet, and rule 5: ring-0's own promotions, release
-candidates and automation pull requests may be approved in an omnibus)
+candidates and automation pull requests may be approved in an omnibus) and
+[ADR-0020](ADR-0020-passkey-signed-omnibus-approval.md) (rules 1, 2, 4 and 6:
+approval moves to Catylist and needs the owner's passkey, in the steps
+ADR-0020 sets out)
 Builds on: [ADR-0000](ADR-0000-catylist-code-of-conduct.md),
 [ADR-0006](ADR-0006-default-branch-protection-and-signed-commits.md),
 [ADR-0010](ADR-0010-ring-0-input-gate-and-trust.md),
