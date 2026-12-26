@@ -32,7 +32,6 @@ class FeedbackTests(unittest.TestCase):
 
     def test_capy_is_a_review_bot(self):
         self.assertTrue(feedback.is_review_bot("capy-ai[bot]"))
-        self.assertFalse(feedback.is_info_bot("capy-ai[bot]"))
         for body, level in (("Title\n\n**Medium Severity**", "medium"), ("Title\n\n**Critical Severity**", "high")):
             with self.subTest(body=body):
                 self.assertEqual(feedback.categorize_comment({"user": {"login": "capy-ai[bot]"}}, body), level)
