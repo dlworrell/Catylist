@@ -40,6 +40,18 @@ POLICY_BY_OWNERSHIP = {
     "external-reference": "excluded",
     "unclassified": "pending-classification",
 }
+# ADR-0022: what each protected repository should look like.
+RULESET_PROFILES = {
+    "protect-default-branch",
+    "protect-integration-branches",
+    "protect-release-tags",
+}
+CHECKED_BRANCHES = ("dev-daily", "fitment", "main")
+APPLICABILITY = {"applicable", "not-applicable", "undecided"}
+STANDARD_ID = re.compile(r"AES-(?:[A-Z]+-)?\d{3}")
+# These standards have no common answer, so every entry must give its own.
+STANDARDS_PER_REPOSITORY = {"AES-SEC-002"}
+DESIRED_STATE_KEYS = {"integration_branches", "required_checks", "standards", "scopes"}
 INVENTORY_CLASSES = {
     "authority",
     "control-plane",
@@ -70,6 +82,8 @@ def validate_manifest() -> list[str]:
         "full_name: dlworrell/Catylist",
         "role: program-umbrella-and-managing-organization",
         "ownership: project-owned",
+        "class: authority",
+        "inventory_revision:",
         "id: AES-DEV-001",
         "id: AES-SEC-001",
     )
@@ -100,6 +114,112 @@ def validate_local_links() -> list[str]:
     return errors
 
 
+def _text(value: object) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _check_names(value: object) -> bool:
+    """One list of unique check names for each checked branch, and nothing else."""
+    return (
+        isinstance(value, dict)
+        and set(value) == set(CHECKED_BRANCHES)
+        and all(
+            isinstance(names, list) and all(map(_text, names)) and len(set(names)) == len(names)
+            for names in value.values()
+        )
+    )
+
+
+def validate_baseline(baseline: object) -> list[str]:
+    """ADR-0022: the state every protected repository shares."""
+    label = f"{INVENTORY_PATH}: baseline"
+    if not isinstance(baseline, dict):
+        return [f"{label} must be an object"]
+    errors: list[str] = []
+    authority = baseline.get("authority")
+    if not _text(authority) or not (ROOT / authority).is_file():
+        errors.append(f"{label}: authority must name an existing file")
+    profiles = baseline.get("ruleset_profiles")
+    if not isinstance(profiles, list) or not profiles or not all(
+        _text(profile) and profile in RULESET_PROFILES for profile in profiles
+    ):
+        errors.append(f"{label}: ruleset_profiles must list known profiles")
+    integration = baseline.get("integration_ruleset_profile")
+    if not _text(integration) or integration not in RULESET_PROFILES:
+        errors.append(f"{label}: integration_ruleset_profile must be a known profile")
+    if not _check_names(baseline.get("integration_checks")):
+        errors.append(f"{label}: integration_checks must list check names for {', '.join(CHECKED_BRANCHES)}")
+    standards = baseline.get("standards")
+    if not isinstance(standards, list) or not standards or not all(
+        _text(standard) and STANDARD_ID.fullmatch(standard) for standard in standards
+    ):
+        errors.append(f"{label}: standards must list AES standard identifiers")
+    elif len(set(standards)) != len(standards):
+        errors.append(f"{label}: standards has a duplicate")
+    return errors
+
+
+def validate_desired_state(state: object, label: str) -> list[str]:
+    """ADR-0022: one protected repository's own part of the desired state."""
+    label = f"{label}: desired_state"
+    if not isinstance(state, dict):
+        return [f"{label} must be an object"]
+    errors: list[str] = []
+    unknown = set(state) - DESIRED_STATE_KEYS - {"unresolved"}
+    if unknown:
+        errors.append(f"{label}: unknown field {', '.join(sorted(unknown))}")
+    if not isinstance(state.get("integration_branches"), bool):
+        errors.append(f"{label}: integration_branches must be true or false")
+
+    # A value nobody has confirmed is null and explained, never guessed.
+    unresolved = state.get("unresolved", {})
+    if not isinstance(unresolved, dict) or not all(map(_text, unresolved.values())):
+        errors.append(f"{label}: unresolved must give a reason for each field")
+        unresolved = {}
+    unset = {key for key in ("required_checks", "scopes") if state.get(key) is None}
+    if set(unresolved) != unset:
+        errors.append(f"{label}: unresolved must name exactly the fields that are null")
+
+    if "required_checks" not in unset and not _check_names(state["required_checks"]):
+        errors.append(f"{label}: required_checks must list check names for {', '.join(CHECKED_BRANCHES)}")
+
+    standards = state.get("standards")
+    ids: list[str] = []
+    for entry in standards if isinstance(standards, list) else [None]:
+        if not isinstance(entry, dict) or not _text(entry.get("id")) or not STANDARD_ID.fullmatch(entry["id"]):
+            errors.append(f"{label}: each standard needs an AES identifier")
+            continue
+        ids.append(entry["id"])
+        applicability = entry.get("applicability")
+        if not _text(applicability) or applicability not in APPLICABILITY:
+            errors.append(f"{label}: {entry['id']}: unknown applicability {applicability!r}")
+        elif applicability != "applicable" and not _text(entry.get("reason")):
+            errors.append(f"{label}: {entry['id']}: {applicability} needs a reason")
+    if len(set(ids)) != len(ids):
+        errors.append(f"{label}: a standard is listed twice")
+    for missing in sorted(STANDARDS_PER_REPOSITORY - set(ids)):
+        errors.append(f"{label}: {missing} needs an entry")
+
+    if "scopes" not in unset:
+        errors.extend(_validate_scopes(state["scopes"], label))
+    return errors
+
+
+def _validate_scopes(scopes: object, label: str) -> list[str]:
+    """ADR-0004: scopes are top-level directories with unique names and paths."""
+    if not isinstance(scopes, list):
+        return [f"{label}: scopes must be an array"]
+    errors: list[str] = []
+    for field, pattern in (("id", r"[a-z0-9]+(?:-[a-z0-9]+)*"), ("path", r"(?!\.\.?/)[A-Za-z0-9._-]+/")):
+        values = [scope.get(field) if isinstance(scope, dict) else None for scope in scopes]
+        valid = [value for value in values if _text(value) and re.fullmatch(pattern, value)]
+        if len(valid) != len(values):
+            errors.append(f"{label}: a scope has a missing or invalid {field}")
+        if len(set(valid)) != len(valid):
+            errors.append(f"{label}: two scopes share the same {field}")
+    return errors
+
+
 def validate_inventory() -> list[str]:
     path = ROOT / INVENTORY_PATH
     try:
@@ -110,9 +230,13 @@ def validate_inventory() -> list[str]:
     errors: list[str] = []
     if document.get("schema") != INVENTORY_SCHEMA:
         errors.append(f"{INVENTORY_PATH}: schema must be {INVENTORY_SCHEMA}")
+    revision = document.get("revision")
+    if not isinstance(revision, int) or isinstance(revision, bool) or revision < 1:
+        errors.append(f"{INVENTORY_PATH}: revision must be a whole number from 1")
     authority = document.get("authority")
     if not isinstance(authority, str) or not (ROOT / authority).is_file():
         errors.append(f"{INVENTORY_PATH}: authority must name an existing file")
+    errors.extend(validate_baseline(document.get("baseline")))
 
     repositories = document.get("repositories")
     if not isinstance(repositories, list) or not repositories:
@@ -145,6 +269,12 @@ def validate_inventory() -> list[str]:
             errors.append(f"{label}: unknown class {entry.get('class')!r}")
         if (ownership == "unclassified") != (entry.get("class") == "unclassified"):
             errors.append(f"{label}: class and ownership must both be unclassified or neither")
+
+        # Only a protected repository has a desired state.
+        if entry.get("default_branch_policy") == "protected":
+            errors.extend(validate_desired_state(entry.get("desired_state"), label))
+        elif "desired_state" in entry:
+            errors.append(f"{label}: only a protected repository may have a desired_state")
 
         source = entry.get("classification_source")
         if ownership == "unclassified":

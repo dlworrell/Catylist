@@ -1,6 +1,9 @@
 # Proposed ecosystem rollout work orders
 
-Status: Proposed work orders; none activated. The owner merged the plan they
+Status: In progress. On 2026-12-26 the owner asked for every open issue in the
+Catalyst repositories to be worked through, so the issues named below are being
+done in issue order, not strictly in work-order order. A ticked box links its
+evidence; an unticked box claims nothing. The owner merged the plan these
 belong to through [PR #66](https://github.com/dlworrell/Catylist/pull/66) at `ab86df2` (see the
 [plan's status](plan.md)).
 
@@ -80,10 +83,14 @@ wrong or unavailable pin fails visibly. **Recovery:** prior pins in a signed PR.
 **Proposed files:** `scripts/ruleset_drift_audit.py`, its focused test module,
 and the existing audit documentation. Target 3 files.
 
-- [ ] Empty, unmatched, partial-clean, partial-drift and partial-unverified audits
-      leave global issue state unchanged.
-- [ ] Full-coverage behavior and explicit exclusions remain distinguishable.
+- [x] Empty, unmatched, partial-clean, partial-drift and partial-unverified audits
+      leave global issue state unchanged
+      ([AEMS PR #230](https://github.com/dlworrell/AEMS/pull/230)).
+- [x] Full-coverage behavior and explicit exclusions remain distinguishable (same
+      pull request).
 - [ ] Hosted evidence identifies audit subject, scope and publication behavior.
+      Open: the scheduled audit is switched off in AEMS and last ran on
+      2026-11-02. Only the owner can switch it on.
 
 **Verification:** focused negative fixtures and a bounded authorized operational
 case. **Recovery:** signed revert without weakening coverage semantics.
@@ -99,12 +106,14 @@ case. **Recovery:** signed revert without weakening coverage semantics.
 **Proposed files:** `scripts/fitment_cycle.py`, its tests, and existing pipeline
 documentation/board evidence. Target 3-5 files.
 
-- [ ] Share trusted single-PR validation with successful creation, using the
+- [x] Share trusted single-PR validation with successful creation, using the
       returned repository, branch relationship and actual head SHA.
-- [ ] Cover both directions, retries, malformed/failed creation, moved heads
+- [x] Cover both directions, retries, malformed/failed creation, moved heads
       and dry runs; preserve producer identity and duplicate suppression.
-- [ ] Observe a naturally eligible live same-cycle result; retain source-check
-      latency and distinguish scheduled delivery, execution and intentional skips.
+- [x] Observe a naturally eligible live same-cycle result; retain source-check
+      latency and distinguish scheduled delivery, execution and intentional skips
+      ([AEMS PR #261](https://github.com/dlworrell/AEMS/pull/261), report
+      `fitment-source-latency-191.md`).
 
 **Verification:** regression matrix and actual PR/run/check links. A reviewer
 test double is not operational evidence. **Recovery:** signed revert with
@@ -144,9 +153,13 @@ changes only in a subsequent bounded classification PR. Target 1-3 files each.
 valid/invalid compatibility fixtures; then Catylist inventory/validator wiring.
 Split authority/implementation changes into separate PRs of at most five files.
 
-- [ ] Resolve fields/applicability and old-manifest compatibility with AES authority.
+- [x] Resolve fields/applicability and old-manifest compatibility with AES authority
+      ([AES PR #59](https://github.com/dlworrell/AES/pull/59)).
 - [ ] Bind desired state to pinned standards/evaluator revisions, scope coverage
       and observed required-check identities without inventing required names.
+      Partly done: the inventory declares scopes and confirmed checks
+      ([ADR-0022](../docs/adr/ADR-0022-inventory-desired-state.md)); standard and
+      evaluator revisions are not pinned.
 - [ ] Reject contradictory identity, unknown applicability and incompatible
       schema versions; retain existing valid manifest compatibility evidence.
 
@@ -187,6 +200,8 @@ or remediation component, and owning documentation. Separate clean bootstrap,
 legacy recovery and upgrade behavior into their own small PRs.
 
 - [ ] Versioned clean input generates materially equivalent governed output.
+      In review for the C templates:
+      [repo_templates PR #43](https://github.com/dlworrell/repo_templates/pull/43).
 - [ ] AEMS independently assesses the generated fixture and rejects missing controls.
 - [ ] Deliberately inconsistent legacy input preserves ambiguous intent, rights,
       history and open gaps; upgrade/revert behavior is demonstrated.
@@ -234,8 +249,9 @@ not standards adopted by this plan. No experimental cryptography clearance.
 root caller and migration report. Separate rights/provenance changes if the
 first increment would exceed five files.
 
-- [ ] Add `prime-number-suite/` as a top-level scope retaining its dice subtree;
-      preserve the existing crypto/election scope identities.
+- [x] Add `prime-number-suite/` as a top-level scope retaining its dice subtree;
+      preserve the existing crypto/election scope identities (code-noodling
+      [manifest](https://github.com/dlworrell/code-noodling/blob/main/aes-manifest.yaml)).
 - [ ] Conserve findings/dispositions across scope and remainder; all tracked
       governed files have exactly one owner and justified applicability.
 - [ ] Complete approved rights/file-identity/provenance coverage and prove only

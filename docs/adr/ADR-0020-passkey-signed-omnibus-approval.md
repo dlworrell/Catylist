@@ -297,3 +297,11 @@ Catylist `main`.
 
 - 2026-12-23: Proposed, then accepted by the owner's merge of
   [Catylist #98](https://github.com/dlworrell/Catylist/pull/98).
+- 2026-12-24: Amended by
+  [ADR-0021](ADR-0021-authenticator-code-omnibus-approval.md)
+  ([Catylist #100](https://github.com/dlworrell/Catylist/pull/100)), which makes
+  the authenticator code the only required method. Rules 3 to 8 and 10 (passkey
+  signing, registry and page) are deferred. Rule 9 is replaced. Rule 1 takes
+  the code in place of the passkey signature. Rule 2 stays without the
+  passkey file, the page, the signature records and the scheduled check.
+  Rules 11 to 13 are unchanged.

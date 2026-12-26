@@ -58,7 +58,7 @@ repositories is not yet complete.
 - [ADR-0005 — Agent Instruction Files](docs/adr/ADR-0005-agent-instruction-files.md)
 - [ADR-0006 — Default-Branch Protection and Signed Commits](docs/adr/ADR-0006-default-branch-protection-and-signed-commits.md)
 - [ADR-0007 — Governed Check-In and Shared Automation](docs/adr/ADR-0007-governed-check-in-and-shared-automation.md)
-- [Repository inventory](inventory/repositories.json) (machine-readable; authoritative under ADR-0006)
+- [Repository inventory](inventory/repositories.json) (machine-readable; authoritative under ADR-0006, with each protected repository's desired state under [ADR-0022](docs/adr/ADR-0022-inventory-desired-state.md))
 - [Releasing](docs/RELEASING.md): dispatching and approving a release, and the `release` environment it needs (ADR-0013 §5)
 - [Architecture decision records](docs/adr/)
 - [Engineering profiles and reports](docs/engineering/)
