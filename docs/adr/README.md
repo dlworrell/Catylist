@@ -75,6 +75,7 @@ Each ADR should record:
 | [ADR-0020](ADR-0020-passkey-signed-omnibus-approval.md) | Passkey-Signed Omnibus Approval | Accepted | 2026-12-23 |
 | [ADR-0021](ADR-0021-authenticator-code-omnibus-approval.md) | Authenticator Code as the Main Omnibus Approval | Accepted | 2026-12-23 |
 | [ADR-0022](ADR-0022-inventory-desired-state.md) | Desired State in the Repository Inventory | Accepted | 2026-12-26 |
+| [ADR-0023](ADR-0023-agent-skills-in-governed-repositories.md) | Agent Skills in Governed Repositories | Accepted | 2026-12-26 |
 
 ADR-0008 is historical proposal lineage superseded within ADR-0007; the distinct CodeQL proposal uses ADR-0009 without reusing that identity.
 
