@@ -3,6 +3,8 @@
 Status: Accepted
 Owner: Catylist
 Date: 2026-10-15
+Amended by: [ADR-0023](ADR-0023-agent-skills-in-governed-repositories.md) (rule 2:
+`.agents/` for skills)
 
 ## Context
 
