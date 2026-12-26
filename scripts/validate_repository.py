@@ -83,11 +83,25 @@ def validate_manifest() -> list[str]:
         "role: program-umbrella-and-managing-organization",
         "ownership: project-owned",
         "class: authority",
-        "inventory_revision:",
         "id: AES-DEV-001",
         "id: AES-SEC-001",
     )
-    return [f"manifest missing declaration: {token}" for token in required_tokens if token not in manifest]
+    errors = [f"manifest missing declaration: {token}" for token in required_tokens if token not in manifest]
+    return errors + validate_manifest_revision(manifest)
+
+
+def validate_manifest_revision(manifest: str) -> list[str]:
+    """ADR-0022: the manifest's inventory revision may be older than the inventory, never newer."""
+    declared = re.findall(r"^  inventory_revision:[ \t]*([1-9][0-9]*)[ \t]*(?:#.*)?$", manifest, re.MULTILINE)
+    if len(declared) != 1:
+        return ["manifest must declare one inventory_revision, a whole number from 1"]
+    try:
+        current = json.loads((ROOT / INVENTORY_PATH).read_text(encoding="utf-8"))["revision"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return []  # validate_inventory reports it
+    if type(current) is int and int(declared[0]) > current:
+        return [f"manifest inventory_revision is {declared[0]}, but the inventory is at {current}"]
+    return []
 
 
 def validate_local_links() -> list[str]:
@@ -182,6 +196,10 @@ def validate_desired_state(state: object, label: str) -> list[str]:
 
     if "required_checks" not in unset and not _check_names(state["required_checks"]):
         errors.append(f"{label}: required_checks must list check names for {', '.join(CHECKED_BRANCHES)}")
+    elif state.get("integration_branches") is False and "required_checks" not in unset:
+        unused = [branch for branch in CHECKED_BRANCHES if branch != "main" and state["required_checks"][branch]]
+        if unused:
+            errors.append(f"{label}: required_checks must be empty for {', '.join(unused)}, which it does not use")
 
     standards = state.get("standards")
     ids: list[str] = []

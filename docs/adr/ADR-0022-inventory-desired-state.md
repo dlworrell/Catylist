@@ -38,12 +38,15 @@ The inventory had no revision to name.
 
 | Field | Meaning |
 |---|---|
+| `revision` | The inventory's version, as in decision 2 |
+| `baseline.authority` | The record that defines the baseline: this ADR. It must be an existing file |
+| `baseline.ruleset_profiles_source` | Where the ruleset profiles are kept, for a person to find them. Not checked |
 | `baseline.ruleset_profiles` | Rulesets every protected repository has. Each is a file in `rulesets/` in `repo_templates` |
 | `baseline.integration_ruleset_profile` | The extra ruleset for a repository that uses the ADR-0013 branches |
 | `baseline.integration_checks` | The checks that `catylist-ring-0` must report on each branch of such a repository |
 | `baseline.standards` | Adopted AES standards that apply to every protected repository |
 | `desired_state.integration_branches` | Whether the repository uses `dev-daily` and `fitment` |
-| `desired_state.required_checks` | The repository's own GitHub Actions checks that must pass, for each branch. An empty list means none is required |
+| `desired_state.required_checks` | The repository's own GitHub Actions checks that must pass, for each branch. An empty list means none is required. All three branches are always listed. If `integration_branches` is false, `dev-daily` and `fitment` must be empty |
 | `desired_state.standards` | Applicability of any other standard. An entry here for a standard in the baseline overrides the baseline |
 | `desired_state.scopes` | The `id` and `path` of each ADR-0004 scope. An empty list means the repository has none |
 | `desired_state.unresolved` | The reason for each field that is `null` |
@@ -62,6 +65,9 @@ A manifest gives `governance.authority_repository`, `repository.class` and
 `governance.inventory_revision`. The class must match the inventory. The revision
 says when the manifest was last checked, so a lower number is normal and is not a
 failure. A number higher than the inventory's is an error.
+
+Catylist's own validator checks this for Catylist's manifest. AEMS checks it for
+every repository.
 
 ## Alternatives considered
 
