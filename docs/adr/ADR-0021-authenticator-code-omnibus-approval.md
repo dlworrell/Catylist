@@ -36,7 +36,7 @@ What a code cannot do is name the pull request it approves.
    | ADR-0020 rule | Now |
    |---|---|
    | 1 (two approvals) | Kept, with the code in place of the passkey signature |
-   | 2 (approval kept in Catylist) | Kept, without the passkey file, the page and the signature records |
+   | 2 (approval kept in Catylist) | Kept, without the passkey file, the page and the signature records. The scheduled check for approved manifests, at least every 30 minutes, is dropped: the form in decision 2 starts the run |
    | 3 to 8 and 10 (passkey signing, registry and page) | Deferred |
    | 9 (authenticator code) | Replaced by decisions 2 to 5 |
    | 11 (agents never take part), 12 (alerts), 13 (applies equally) | Kept |
@@ -122,7 +122,8 @@ GitHub.
 - There is no new page, host name or app. The owner uses GitHub and Google
   Authenticator.
 - An agent holding only the owner's GitHub access cannot approve an omnibus.
-- Approving takes one more step after the merge.
+- Approving takes one more step after the merge. An approved batch no longer
+  waits up to 30 minutes for a scheduled check, as ADR-0020 expected.
 - Individual signatures wait for the optional passkey upgrade.
 - The Code of Conduct does not change.
 
@@ -141,3 +142,5 @@ GitHub.
 ## Revision history
 
 - 2026-12-23: Accepted by the owner's merge of the pull request that adds it.
+- 2026-12-26: Clarified that decision 2 also ends the scheduled check in
+  ADR-0020 rule 2. No decision changed.
