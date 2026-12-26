@@ -1,11 +1,20 @@
+manifest_version: 1.0.0
 schema_version: 1
 repository:
+  id: Catylist
   name: Catylist
   full_name: dlworrell/Catylist
+  owner: dlworrell
+  class: authority
   role: program-umbrella-and-managing-organization
   ownership: project-owned
   lifecycle: active
+  primary_branch: main
   default_branch: main
+  issue_tracker: https://github.com/dlworrell/Catylist/issues
+governance:
+  authority_repository: dlworrell/Catylist
+  inventory_revision: 1
 authority:
   documentation: local
   architecture_paths:
@@ -17,6 +26,13 @@ authority:
   engineering_paths:
     - docs/engineering
 standards:
+  applicable:
+    - AES-002
+    - AES-003
+    - AES-BLD-001
+    - AES-DEV-001
+    - AES-SEC-001
+    - AES-SEC-003
   development:
     id: AES-DEV-001
     profile: docs/engineering/AES-DEV-001-development-principles.md
@@ -24,6 +40,9 @@ standards:
     id: AES-SEC-001
     profile: docs/engineering/SECURE-C-CXX.md
     waiver_log: docs/engineering/AES-SEC-001-waivers.md
+project_zero:
+  state: METADATA
+  accepted_deferrals: []
 relationships:
   standards_repository: dlworrell/AES
   enforcement_repository: dlworrell/AEMS

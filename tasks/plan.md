@@ -4,8 +4,8 @@ Status: Merged by the decision authority. Donovan Worrell merged [PR #66](https:
 at its reviewed head [`ab86df2`](https://github.com/dlworrell/Catylist/commit/ab86df2d1d7086fe008d682095db1202d153237a) on 2026-11-30 (merge commit `e565780`). As with
 other owner-merged governance pull requests, that merge is the owner's recorded
 decision on this plan (Catylist Code, Law 4); no separate approval comment
-exists, and this status line is not an approval written on his behalf. No work
-order has been activated yet ([todo.md](todo.md)).
+exists, and this status line is not an approval written on his behalf. Work
+started on 2026-12-26; [todo.md](todo.md) records what is done.
 
 Prepared: 2026-11-30 (America/Los_Angeles)
 
