@@ -1,106 +1,481 @@
 {
   "schema": "catylist.repository-inventory.v1",
-  "updated": "2026-10-16",
+  "revision": 1,
+  "updated": "2026-12-26",
   "authority": "docs/adr/ADR-0006-default-branch-protection-and-signed-commits.md",
-  "description": "Machine-readable Catalyst repository inventory. Records each repository's ownership and Catylist class with the evidence for it. default_branch_policy is derived from ownership by ADR-0006 and checked by scripts/validate_repository.py.",
+  "description": "Machine-readable Catalyst repository inventory. Records each repository's ownership and Catylist class with the evidence for it, and the state each protected repository should be in. default_branch_policy is derived from ownership by ADR-0006. ADR-0022 defines revision, baseline and desired_state. Checked by scripts/validate_repository.py.",
+  "baseline": {
+    "authority": "docs/adr/ADR-0022-inventory-desired-state.md",
+    "ruleset_profiles_source": "dlworrell/repo_templates rulesets/<profile>.json",
+    "ruleset_profiles": [
+      "protect-default-branch",
+      "protect-release-tags"
+    ],
+    "integration_ruleset_profile": "protect-integration-branches",
+    "integration_checks": {
+      "dev-daily": [],
+      "fitment": [
+        "fitment/source"
+      ],
+      "main": [
+        "fitment/source",
+        "fitment"
+      ]
+    },
+    "standards": [
+      "AES-002",
+      "AES-003",
+      "AES-BLD-001",
+      "AES-DEV-001",
+      "AES-SEC-001",
+      "AES-SEC-003"
+    ]
+  },
   "repositories": [
     {
       "full_name": "dlworrell/Catylist",
       "ownership": "project-owned",
       "class": "authority",
       "classification_source": "docs/adr/ADR-0001-catalyst-repository-tree.md",
-      "default_branch_policy": "protected"
+      "default_branch_policy": "protected",
+      "desired_state": {
+        "integration_branches": true,
+        "required_checks": {
+          "dev-daily": [
+            "governance / governance",
+            "scan",
+            "validate"
+          ],
+          "fitment": [
+            "governance / governance",
+            "scan",
+            "validate"
+          ],
+          "main": [
+            "governance / governance",
+            "scan",
+            "validate"
+          ]
+        },
+        "standards": [
+          {
+            "id": "AES-SEC-002",
+            "applicability": "not-applicable",
+            "reason": "Governance and schema tooling, with no safe-language/native boundary, secret lifecycle or confidential encrypted store."
+          }
+        ],
+        "scopes": []
+      }
     },
     {
       "full_name": "dlworrell/AES",
       "ownership": "project-owned",
       "class": "authority",
       "classification_source": "docs/adr/ADR-0001-catalyst-repository-tree.md",
-      "default_branch_policy": "protected"
+      "default_branch_policy": "protected",
+      "desired_state": {
+        "integration_branches": true,
+        "required_checks": {
+          "dev-daily": [
+            "governance / governance"
+          ],
+          "fitment": [
+            "governance / governance"
+          ],
+          "main": [
+            "governance / governance"
+          ]
+        },
+        "standards": [
+          {
+            "id": "AES-SEC-002",
+            "applicability": "not-applicable",
+            "reason": "Owns the standard but implements no application boundary that it covers."
+          }
+        ],
+        "scopes": []
+      }
     },
     {
       "full_name": "dlworrell/AEMS",
       "ownership": "project-owned",
       "class": "control-plane",
       "classification_source": "docs/adr/ADR-0001-catalyst-repository-tree.md",
-      "default_branch_policy": "protected"
+      "default_branch_policy": "protected",
+      "desired_state": {
+        "integration_branches": true,
+        "required_checks": {
+          "dev-daily": [],
+          "fitment": [],
+          "main": []
+        },
+        "standards": [
+          {
+            "id": "AES-SEC-002",
+            "applicability": "not-applicable",
+            "reason": "Python reporting tools and documentation, with no safe-language/native boundary or confidential encrypted store."
+          }
+        ],
+        "scopes": []
+      }
     },
     {
       "full_name": "dlworrell/P0",
       "ownership": "project-owned",
       "class": "control-plane",
       "classification_source": "docs/architecture/catalyst-ecosystem.md",
-      "default_branch_policy": "protected"
+      "default_branch_policy": "protected",
+      "desired_state": {
+        "integration_branches": true,
+        "required_checks": {
+          "dev-daily": [
+            "governance / governance"
+          ],
+          "fitment": [
+            "governance / governance"
+          ],
+          "main": [
+            "governance / governance"
+          ]
+        },
+        "standards": [
+          {
+            "id": "AES-SEC-002",
+            "applicability": "not-applicable",
+            "reason": "Bootstrap documentation and scripts, with no covered boundary."
+          }
+        ],
+        "scopes": []
+      }
     },
     {
       "full_name": "dlworrell/repo_templates",
       "ownership": "project-owned",
       "class": "control-plane",
       "classification_source": "docs/adr/ADR-0001-catalyst-repository-tree.md",
-      "default_branch_policy": "protected"
+      "default_branch_policy": "protected",
+      "desired_state": {
+        "integration_branches": true,
+        "required_checks": {
+          "dev-daily": [
+            "governance / governance",
+            "verify"
+          ],
+          "fitment": [
+            "governance / governance",
+            "verify"
+          ],
+          "main": [
+            "governance / governance",
+            "verify"
+          ]
+        },
+        "standards": [
+          {
+            "id": "AES-SEC-002",
+            "applicability": "not-applicable",
+            "reason": "Templates may distribute controls but do not implement a covered application boundary."
+          }
+        ],
+        "scopes": []
+      }
     },
     {
       "full_name": "dlworrell/engineering-docs-toolkit",
       "ownership": "project-owned",
       "class": "shared-service",
       "classification_source": "docs/adr/ADR-0001-catalyst-repository-tree.md",
-      "default_branch_policy": "protected"
+      "default_branch_policy": "protected",
+      "desired_state": {
+        "integration_branches": true,
+        "required_checks": {
+          "dev-daily": [
+            "test"
+          ],
+          "fitment": [
+            "test"
+          ],
+          "main": [
+            "test"
+          ]
+        },
+        "standards": [
+          {
+            "id": "AES-SEC-002",
+            "applicability": "not-applicable",
+            "reason": "The documentation tools declare no safe-language/native boundary, secret lifecycle or confidential encrypted store."
+          }
+        ],
+        "scopes": []
+      }
     },
     {
       "full_name": "dlworrell/EWT",
       "ownership": "project-owned",
       "class": "shared-service",
       "classification_source": "docs/reviews/CAT-REV-001-Repository-Inventory-and-Identity-Census.md",
-      "default_branch_policy": "protected"
+      "default_branch_policy": "protected",
+      "desired_state": {
+        "integration_branches": true,
+        "required_checks": {
+          "dev-daily": [
+            "governance / governance"
+          ],
+          "fitment": [
+            "governance / governance"
+          ],
+          "main": [
+            "governance / governance"
+          ]
+        },
+        "standards": [
+          {
+            "id": "AES-SEC-002",
+            "applicability": "undecided",
+            "reason": "Not assessed yet. The repository holds architecture documents and no implementation."
+          }
+        ],
+        "scopes": []
+      }
     },
     {
       "full_name": "dlworrell/evo",
       "ownership": "project-owned",
       "class": "governed-product",
       "classification_source": "docs/reviews/CAT-DISP-001-EVO-repository-classification.md",
-      "default_branch_policy": "protected"
+      "default_branch_policy": "protected",
+      "desired_state": {
+        "integration_branches": true,
+        "required_checks": {
+          "dev-daily": [
+            "governance / governance",
+            "verify",
+            "formatting",
+            "static-analysis"
+          ],
+          "fitment": [
+            "governance / governance",
+            "verify",
+            "formatting",
+            "static-analysis"
+          ],
+          "main": [
+            "governance / governance",
+            "verify",
+            "formatting",
+            "static-analysis"
+          ]
+        },
+        "standards": [
+          {
+            "id": "AES-SEC-002",
+            "applicability": "undecided",
+            "reason": "Assessed as out of scope on 2026-07-26. Provider integrations and the rea scope were added later, so it needs a new assessment."
+          }
+        ],
+        "scopes": [
+          {
+            "id": "rea",
+            "path": "rea/"
+          }
+        ]
+      }
     },
     {
       "full_name": "dlworrell/atarix",
       "ownership": "project-owned",
       "class": "governed-product",
       "classification_source": "docs/adr/ADR-0001-catalyst-repository-tree.md",
-      "default_branch_policy": "protected"
+      "default_branch_policy": "protected",
+      "desired_state": {
+        "integration_branches": true,
+        "required_checks": {
+          "dev-daily": [],
+          "fitment": [
+            "governance / governance",
+            "build-test"
+          ],
+          "main": [
+            "governance / governance",
+            "build-test"
+          ]
+        },
+        "standards": [
+          {
+            "id": "AES-SEC-002",
+            "applicability": "not-applicable",
+            "reason": "Native C and RTL without a safe-language interface, application secret lifecycle or encrypted store, as assessed on 2026-07-26."
+          }
+        ],
+        "scopes": null,
+        "unresolved": {
+          "scopes": "Its manifest was not read when this entry was written."
+        }
+      }
     },
     {
       "full_name": "dlworrell/herkules-1934-english",
       "ownership": "project-owned",
       "class": "governed-product",
       "classification_source": "docs/adr/ADR-0001-catalyst-repository-tree.md",
-      "default_branch_policy": "protected"
+      "default_branch_policy": "protected",
+      "desired_state": {
+        "integration_branches": true,
+        "required_checks": {
+          "dev-daily": [
+            "governance / governance",
+            "build",
+            "test"
+          ],
+          "fitment": [
+            "governance / governance",
+            "build",
+            "test"
+          ],
+          "main": [
+            "governance / governance",
+            "build",
+            "test"
+          ]
+        },
+        "standards": [
+          {
+            "id": "AES-SEC-002",
+            "applicability": "not-applicable",
+            "reason": "A publication project with no covered application boundary."
+          }
+        ],
+        "scopes": []
+      }
     },
     {
       "full_name": "dlworrell/JAG",
       "ownership": "project-owned",
       "class": "governed-product",
       "classification_source": "docs/architecture/catalyst-ecosystem.md",
-      "default_branch_policy": "protected"
+      "default_branch_policy": "protected",
+      "desired_state": {
+        "integration_branches": true,
+        "required_checks": {
+          "dev-daily": [
+            "governance / governance"
+          ],
+          "fitment": [
+            "governance / governance"
+          ],
+          "main": [
+            "governance / governance"
+          ]
+        },
+        "standards": [
+          {
+            "id": "AES-SEC-002",
+            "applicability": "undecided",
+            "reason": "Its application boundary and storage are not documented yet."
+          }
+        ],
+        "scopes": []
+      }
     },
     {
       "full_name": "dlworrell/MayaUSD2017Bridge",
       "ownership": "project-owned",
       "class": "governed-product",
       "classification_source": "docs/architecture/catalyst-ecosystem.md",
-      "default_branch_policy": "protected"
+      "default_branch_policy": "protected",
+      "desired_state": {
+        "integration_branches": false,
+        "required_checks": null,
+        "standards": [
+          {
+            "id": "AES-SEC-002",
+            "applicability": "undecided",
+            "reason": "Out of scope while it is only a process bridge. Reassess when scene translation and staging are designed."
+          }
+        ],
+        "scopes": null,
+        "unresolved": {
+          "required_checks": "Not confirmed from real runs. The public drift audit cannot read this repository (dlworrell/AEMS#170).",
+          "scopes": "Its manifest was not read when this entry was written."
+        }
+      }
     },
     {
       "full_name": "dlworrell/code-noodling",
       "ownership": "project-owned",
       "class": "experimental",
       "classification_source": "docs/adr/ADR-0001-catalyst-repository-tree.md",
-      "default_branch_policy": "protected"
+      "default_branch_policy": "protected",
+      "desired_state": {
+        "integration_branches": true,
+        "required_checks": {
+          "dev-daily": [
+            "Scope coverage and applicability",
+            "audit-and-test",
+            "hosted-only"
+          ],
+          "fitment": [
+            "Scope coverage and applicability",
+            "audit-and-test",
+            "hosted-only"
+          ],
+          "main": [
+            "Scope coverage and applicability",
+            "audit-and-test",
+            "hosted-only"
+          ]
+        },
+        "standards": [
+          {
+            "id": "AES-SEC-002",
+            "applicability": "undecided",
+            "reason": "Assessed as out of scope on 2026-07-26. The crypto_pipeline scope has a Python-to-C bridge, so it needs a new assessment."
+          }
+        ],
+        "scopes": [
+          {
+            "id": "crypto-pipeline",
+            "path": "crypto_pipeline/"
+          },
+          {
+            "id": "election-analysis",
+            "path": "election-analysis/"
+          },
+          {
+            "id": "prime-number-suite",
+            "path": "prime-number-suite/"
+          }
+        ]
+      }
     },
     {
       "full_name": "dlworrell/Just-a-Geek-LLC",
       "ownership": "organizational",
       "class": "organizational",
       "classification_source": "docs/adr/ADR-003-authority-chain.md",
-      "default_branch_policy": "protected"
+      "default_branch_policy": "protected",
+      "desired_state": {
+        "integration_branches": true,
+        "required_checks": {
+          "dev-daily": [
+            "governance / governance"
+          ],
+          "fitment": [
+            "governance / governance"
+          ],
+          "main": [
+            "governance / governance"
+          ]
+        },
+        "standards": [
+          {
+            "id": "AES-SEC-002",
+            "applicability": "not-applicable",
+            "reason": "A static website and administrative documents, with no covered application boundary."
+          }
+        ],
+        "scopes": []
+      }
     },
     {
       "full_name": "dlworrell/65x02",
@@ -149,21 +524,119 @@
       "ownership": "project-owned",
       "class": "experimental",
       "classification_source": "docs/reviews/CAT-DISP-002-unclassified-repository-classification.md",
-      "default_branch_policy": "protected"
+      "default_branch_policy": "protected",
+      "desired_state": {
+        "integration_branches": true,
+        "required_checks": {
+          "dev-daily": [
+            "repository-policy",
+            "formatting-static-analysis",
+            "native-linux-x86_64",
+            "native-linux-x86_64-clang",
+            "compile-linux-aarch64",
+            "native-macos-arm64",
+            "native-macos-x86_64",
+            "native-windows-x86_64",
+            "python-3.10",
+            "python-3.11",
+            "python-3.12",
+            "python-3.13",
+            "python-3.14",
+            "sanitizers-linux"
+          ],
+          "fitment": [
+            "repository-policy",
+            "formatting-static-analysis",
+            "native-linux-x86_64",
+            "native-linux-x86_64-clang",
+            "compile-linux-aarch64",
+            "native-macos-arm64",
+            "native-macos-x86_64",
+            "native-windows-x86_64",
+            "python-3.10",
+            "python-3.11",
+            "python-3.12",
+            "python-3.13",
+            "python-3.14",
+            "sanitizers-linux"
+          ],
+          "main": [
+            "repository-policy",
+            "formatting-static-analysis",
+            "native-linux-x86_64",
+            "native-linux-x86_64-clang",
+            "compile-linux-aarch64",
+            "native-macos-arm64",
+            "native-macos-x86_64",
+            "native-windows-x86_64",
+            "python-3.10",
+            "python-3.11",
+            "python-3.12",
+            "python-3.13",
+            "python-3.14",
+            "sanitizers-linux"
+          ]
+        },
+        "standards": [
+          {
+            "id": "AES-SEC-002",
+            "applicability": "undecided",
+            "reason": "Not assessed yet."
+          }
+        ],
+        "scopes": []
+      }
     },
     {
       "full_name": "dlworrell/Rocket_demo",
       "ownership": "project-owned",
       "class": "experimental",
       "classification_source": "docs/reviews/CAT-DISP-002-unclassified-repository-classification.md",
-      "default_branch_policy": "protected"
+      "default_branch_policy": "protected",
+      "desired_state": {
+        "integration_branches": true,
+        "required_checks": {
+          "dev-daily": [
+            "governance / governance"
+          ],
+          "fitment": [
+            "governance / governance"
+          ],
+          "main": [
+            "governance / governance"
+          ]
+        },
+        "standards": [
+          {
+            "id": "AES-SEC-002",
+            "applicability": "not-applicable",
+            "reason": "The demo declares no safe-language/native boundary, secret lifecycle or confidential encrypted store."
+          }
+        ],
+        "scopes": []
+      }
     },
     {
       "full_name": "dlworrell/audiblebooks",
       "ownership": "project-owned",
       "class": "experimental",
       "classification_source": "docs/reviews/CAT-DISP-002-unclassified-repository-classification.md",
-      "default_branch_policy": "protected"
+      "default_branch_policy": "protected",
+      "desired_state": {
+        "integration_branches": false,
+        "required_checks": null,
+        "standards": [
+          {
+            "id": "AES-SEC-002",
+            "applicability": "applicable"
+          }
+        ],
+        "scopes": null,
+        "unresolved": {
+          "required_checks": "Not confirmed from real runs. The public drift audit cannot read this repository (dlworrell/AEMS#170).",
+          "scopes": "Its manifest was not read when this entry was written."
+        }
+      }
     },
     {
       "full_name": "dlworrell/rea",
