@@ -79,6 +79,15 @@ class InventoryTests(unittest.TestCase):
                 self.state["required_checks"] = value
                 self.refused("required_checks must list")
 
+    def test_checks_for_unused_branches_must_be_empty(self):
+        self.state["integration_branches"] = False
+        self.state["required_checks"] = {"dev-daily": [], "fitment": [], "main": ["validate"]}
+        self.assertEqual(self.errors(), [])
+        for branch in ("dev-daily", "fitment"):
+            with self.subTest(branch=branch):
+                self.state["required_checks"] = {"dev-daily": [], "fitment": [], "main": [], branch: ["validate"]}
+                self.refused(f"must be empty for {branch},")
+
     def test_unknown_values_need_a_reason(self):
         self.state["required_checks"] = None
         self.refused("exactly the fields that are null")
@@ -127,6 +136,50 @@ class InventoryTests(unittest.TestCase):
         self.state["integration_branches"] = True
         self.state["scope"] = []
         self.refused("unknown field scope")
+
+
+
+class ManifestTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        shutil.copytree(ROOT / "inventory", self.root / "inventory")
+        self.manifest = (ROOT / "aes-manifest.yaml").read_text(encoding="utf-8")
+        self.line = next(line for line in self.manifest.splitlines() if "inventory_revision:" in line)
+
+    def errors(self, old="", new=""):
+        self.assertIn(old, self.manifest)
+        (self.root / "aes-manifest.yaml").write_text(self.manifest.replace(old, new), encoding="utf-8")
+        with mock.patch.object(vr, "ROOT", self.root):
+            return vr.validate_manifest()
+
+    def test_real_manifest_is_valid(self):
+        self.assertEqual(self.errors(), [])
+
+    def test_class_is_required(self):
+        for new in ("", "  class: experimental\n"):
+            with self.subTest(new=new):
+                self.assertEqual(self.errors("  class: authority\n", new),
+                                 ["manifest missing declaration: class: authority"])
+
+    def test_revision_must_be_one_whole_number(self):
+        for new in ("", "  inventory_revision:", "  inventory_revision: 0", "  inventory_revision: one",
+                    "  inventory_revision: 1.5", "  # inventory_revision: 1", f"{self.line}\n{self.line}"):
+            with self.subTest(new=new):
+                errors = self.errors(self.line, new)
+                self.assertEqual(len(errors), 1, errors)
+                self.assertIn("one inventory_revision", errors[0])
+
+    def test_revision_may_not_be_above_the_inventory(self):
+        current = INVENTORY["revision"]
+        errors = self.errors(self.line, f"  inventory_revision: {current + 1}")
+        self.assertEqual(errors, [f"manifest inventory_revision is {current + 1}, but the inventory is at {current}"])
+
+    def test_revision_may_be_older(self):
+        document = {**INVENTORY, "revision": INVENTORY["revision"] + 1}
+        (self.root / vr.INVENTORY_PATH).write_text(json.dumps(document), encoding="utf-8")
+        self.assertEqual(self.errors(), [])
 
 
 if __name__ == "__main__":
