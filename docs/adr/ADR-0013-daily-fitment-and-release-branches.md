@@ -84,10 +84,23 @@ When `fitment` moves, AEMS reviews the commits it has not reviewed yet:
 
 - When the `fitment` check passes, AEMS opens the release candidate pull
   request `fitment` → `main`. The owner merges it.
-- The repository's release workflow, dispatched with a version, builds and
-  tests `main`, then **parks** at the `release` environment until the owner
-  approves. Only then does it create the `v<version>` tag (immutable under
-  ADR-0006 §3) and the GitHub release.
+- A repository may adopt single sign-off. The owner explicitly authorizes
+  both the merge and the intended version by setting the verified merge
+  commit's title to `Release v<version>` when merging the candidate. The
+  authorization identifies the repository, candidate, resulting merge
+  commit, and version. A regular merge authorizes only integration.
+- The adopting workflow verifies the owner-performed merge, its candidate,
+  and its version against GitHub records. It waits for required regression,
+  security, and other checks on that exact `main` commit. Once those checks
+  pass, the owner's recorded authorization allows the workflow to create the
+  immutable tag (ADR-0006 §3) and publish the GitHub release automatically
+  under Code Law 5. Missing authorization or check evidence stops publication.
+- A different commit or version needs a new owner authorization. Re-running
+  failed checks can reuse the existing authorization for the same commit
+  and version. A release tag may only be created once.
+- Catylist trials this flow first. Repositories still using the previous
+  workflow dispatch a version on `main` and wait at the `release`
+  environment for explicit owner approval until they adopt single sign-off.
 - A repository's first release through this cycle is `v0.1.0`.
 
 ### 6. Source rules
