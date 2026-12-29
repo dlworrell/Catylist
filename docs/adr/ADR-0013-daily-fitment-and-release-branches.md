@@ -103,6 +103,12 @@ When `fitment` moves, AEMS reviews the commits it has not reviewed yet:
   environment for explicit owner approval until they adopt single sign-off.
 - A repository's first release through this cycle is `v0.1.0`.
 
+The existing [AEMS omnibus merge helper](https://github.com/dlworrell/AEMS/blob/main/scripts/omnibus_merge.py)
+implements [ADR-0016](ADR-0016-owner-approved-omnibus-merges.md). Its approval
+binds a batch of pull requests to their exact heads. Release authorization
+also needs the intended version and the resulting merge commit. An omnibus
+entry without that release evidence authorizes the merge only.
+
 ### 6. Source rules
 
 The check `fitment/source` fails a pull request into `fitment` whose head is
