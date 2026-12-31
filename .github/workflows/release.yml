@@ -90,8 +90,9 @@ jobs:
           SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          # These are the three Catylist workflows expected on a push to main.
-          # Wait for their runs to appear before evaluating the check runs API.
+          # These three workflows must run and pass on every push to main.
+          # Wait for them to appear, then for every other push run on this
+          # commit to finish, so the next step does not judge a running check.
           required=("Documentation validation" "AES compliance" "AES-SEC-001 Governance")
           for attempt in {1..60}; do
             runs=$(gh api --paginate --slurp \
@@ -109,6 +110,11 @@ jobs:
                 *) echo "::error::$name concluded $result for $SHA."; exit 1 ;;
               esac
             done
+            while IFS= read -r name; do
+              [[ -z "$name" ]] || pending+=("$name")
+            done < <(jq -r '[.[].workflow_runs[]
+                | select(.name != "Release" and .status != "completed") | .name]
+                | unique | .[]' <<< "$runs")
             if (( ${#pending[@]} == 0 )); then
               exit 0
             fi
