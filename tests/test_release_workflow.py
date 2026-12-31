@@ -166,5 +166,139 @@ class ReleaseWorkflowTests(unittest.TestCase):
         self.assertIn("Simulated API read failure", result.stderr)
 
 
+INTENT = "Verify release intent on the owner merge"
+WAIT = "Wait for this commit's CI"
+CANDIDATE = "b" * 40
+REQUIRED = ("Documentation validation", "AES compliance", "AES-SEC-001 Governance")
+
+INTENT_GIT_STUB = """#!/usr/bin/env bash
+[[ "$*" == 'show -s --format=%s HEAD' ]] || exit 70
+printf '%s\\n' "$SUBJECT"
+"""
+
+INTENT_GH_STUB = """#!/usr/bin/env bash
+set -euo pipefail
+case "$*" in
+  "api repos/$REPO/commits/$SHA") cat "$FIXTURE_DIR/commit.json" ;;
+  "api --paginate repos/$REPO/commits/$SHA/pulls?per_page=100 --jq .[] | .number") echo 7 ;;
+  "api repos/$REPO/pulls/7") cat "$FIXTURE_DIR/pull.json" ;;
+  "api --paginate --slurp repos/$REPO/actions/runs?head_sha=$SHA&event=push&branch=main&per_page=100")
+    echo x >> "$FIXTURE_DIR/polls"
+    n=$(wc -l < "$FIXTURE_DIR/polls")
+    [[ -f "$FIXTURE_DIR/runs$n.json" ]] || n=last
+    cat "$FIXTURE_DIR/runs$n.json" ;;
+  *) printf 'Unexpected gh call: %s\\n' "$*" >&2; exit 70 ;;
+esac
+"""
+
+
+class ReleaseAuthorizationTests(unittest.TestCase):
+    """The steps that decide whether a merge authorizes a release, and when CI is done."""
+
+    def setUp(self):
+        self.bash = shutil.which("bash")
+        jq = shutil.which("jq")
+        if not self.bash or not jq:
+            self.fail("These tests need Bash and jq on PATH")
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.scratch = Path(scratch.name)
+        for name, program in (("git", INTENT_GIT_STUB), ("gh", INTENT_GH_STUB),
+                              ("sleep", "#!/usr/bin/env bash\n")):
+            path = self.scratch / name
+            path.write_text(program, encoding="utf-8")
+            path.chmod(0o700)
+        self.output = self.scratch / "output"
+        self.output.write_text("", encoding="utf-8")
+        self.env = {
+            "PATH": os.pathsep.join((str(self.scratch), str(Path(jq).parent),
+                                     str(Path(self.bash).parent), os.defpath)),
+            "HOME": str(self.scratch),
+            "FIXTURE_DIR": str(self.scratch),
+            "GITHUB_OUTPUT": str(self.output),
+            "GITHUB_STEP_SUMMARY": str(self.scratch / "summary"),
+            "REPO": "test/project",
+            "SHA": SHA,
+            "OWNER_ID": "1",
+            "OWNER_LOGIN": "owner",
+        }
+
+    def run_script(self, name, **env):
+        return subprocess.run(
+            [self.bash, "--noprofile", "--norc", "-eo", "pipefail", "-c", step_script(name)],
+            cwd=self.scratch, env=self.env | env, capture_output=True, text=True, timeout=30, check=False,
+        )
+
+    def intent(self, subject="Release v1.2.3", pusher="1", verified=True, parents=2, **pull):
+        commit = {"commit": {"verification": {"verified": verified}},
+                  "parents": [{"sha": "c" * 40}, {"sha": CANDIDATE}][:parents]}
+        record = {"merged": True, "merge_commit_sha": SHA, "merged_by": {"id": 1},
+                  "base": {"ref": "main", "repo": {"full_name": "test/project"}},
+                  "head": {"ref": "fitment", "repo": {"full_name": "test/project"}, "sha": CANDIDATE},
+                  "title": "release candidate"} | pull
+        (self.scratch / "commit.json").write_text(json.dumps(commit), encoding="utf-8")
+        (self.scratch / "pull.json").write_text(json.dumps(record), encoding="utf-8")
+        return self.run_script(INTENT, SUBJECT=subject, PUSHER_ID=pusher)
+
+    def test_owner_release_merge_authorizes_its_version(self):
+        for version in ("1.2.3", "0.1.0-rc.1"):
+            with self.subTest(version=version):
+                self.output.write_text("", encoding="utf-8")
+                result = self.intent(subject=f"Release v{version}")
+                self.assertEqual(result.returncode, 0, result)
+                self.assertEqual(self.output.read_text(encoding="utf-8"), f"version={version}\n")
+
+    def test_ordinary_merge_publishes_nothing(self):
+        result = self.intent(subject="Merge pull request #7 from test/fitment")
+        self.assertEqual(result.returncode, 0, result)
+        self.assertEqual(self.output.read_text(encoding="utf-8"), "")
+
+    def test_unauthorized_release_merges_are_refused(self):
+        repo = {"full_name": "test/project"}
+        cases = {
+            "malformed version": {"subject": "Release v1.2"},
+            "trailing text": {"subject": "Release v1.2.3 now"},
+            "not the owner": {"pusher": "2"},
+            "unverified commit": {"verified": False},
+            "not a merge commit": {"parents": 1},
+            "merged by someone else": {"merged_by": {"id": 2}},
+            "other base": {"base": {"ref": "dev-daily", "repo": repo}},
+            "other source branch": {"head": {"ref": "topic", "repo": repo, "sha": CANDIDATE}},
+            "other candidate": {"head": {"ref": "fitment", "repo": repo, "sha": "d" * 40}},
+            "fork": {"head": {"ref": "fitment", "repo": {"full_name": "x/project"}, "sha": CANDIDATE}},
+            "other merge commit": {"merge_commit_sha": "e" * 40},
+            "version came from the pull request title": {"title": "Release v1.2.3"},
+        }
+        for name, case in cases.items():
+            with self.subTest(case=name):
+                result = self.intent(**case)
+                self.assertNotEqual(result.returncode, 0, result)
+                self.assertEqual(self.output.read_text(encoding="utf-8"), "")
+
+    def wait(self, *polls):
+        for key, runs in [*enumerate(polls, 1), ("last", polls[-1])]:
+            page = [{"workflow_runs": [{"id": i, "name": n, "status": s, "conclusion": c}
+                                       for i, (n, s, c) in enumerate(runs)]}]
+            (self.scratch / f"runs{key}.json").write_text(json.dumps(page), encoding="utf-8")
+        result = self.run_script(WAIT)
+        return result, len((self.scratch / "polls").read_text(encoding="utf-8").split())
+
+    def test_waits_for_required_and_other_running_workflows(self):
+        green = [(name, "completed", "success") for name in REQUIRED]
+        release = ("Release", "in_progress", None)
+        result, polls = self.wait(
+            green[:2] + [release],
+            green + [release, ("Catylist Conformance", "in_progress", None)],
+            green + [release, ("Catylist Conformance", "completed", "success")],
+        )
+        self.assertEqual(result.returncode, 0, result)
+        self.assertEqual(polls, 3)
+
+    def test_failed_required_workflow_stops_the_release(self):
+        result, polls = self.wait([(REQUIRED[0], "completed", "failure")])
+        self.assertEqual(result.returncode, 1, result)
+        self.assertEqual(polls, 1)
+
+
 if __name__ == "__main__":
     unittest.main()
